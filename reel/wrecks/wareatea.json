@@ -1,6 +1,6 @@
 {
- "name": "Batman",
- "model": "https://models.southernoceanexploration.com/f/Batman.glb",
+ "name": "Wareatea",
+ "model": "https://models.southernoceanexploration.com/f/Wareatea.glb",
  "duration": 75,
  "notes": "Armed steam hopper barge, 1883. Facts from the Victorian Heritage Register (S65). Seabed depth 47 m (SOE). Coordinates are the model's own, in metres: x runs along the wreck (-27 to +27), y up (sand at about 0), z across. The boiler and engine room label is placed from the shape of the mesh (the tall encrusted structure amidships at x 3 to 7), not a survey. The three technical divers are added to the model for scale (1.8 m tall).",
  "points": {
@@ -228,14 +228,14 @@
    "y": 360,
    "lines": [
     {
-     "text": "BATMAN",
+     "text": "WAREATEA",
      "bold": true,
      "size": 150,
      "track": 18,
      "gap": 18
     },
     {
-     "text": "Believed to be the Batman",
+     "text": "Believed to be the Wareatea",
      "size": 44,
      "gap": 20
     },
@@ -345,8 +345,8 @@
  "cover": {
   "time": 46.5,
   "kicker": "VIRTUAL DIVE",
-  "title": "BATMAN",
-  "subtitle": "Believed to be the Batman  \u00b7  Ships' Graveyard"
+  "title": "WAREATEA",
+  "subtitle": "Believed to be the Wareatea  \u00b7  Ships' Graveyard"
  },
  "depthGauge": {
   "seabed": 47

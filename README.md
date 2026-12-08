@@ -82,14 +82,14 @@ Replacing a file under the same name reaches returning visitors within a day.
 
 The AR page loads a lighter copy of each model when one exists, because the full models are too heavy for tabletop AR on a headset or phone. A wreck at table size shows no visible difference.
 
-- **Where:** the `soeglb-ar` bucket, under the same file name as the model (`Euro.glb`, `Batman.glb`). A model without a copy loads its full file.
+- **Where:** the `soeglb-ar` bucket, under the same file name as the model (`Euro.glb`, `Wareatea.glb`). A model without a copy loads its full file.
 - **How they're served:** the dev Worker, `shipwreck-models-dev` (https://shipwreck-models-dev.abeachsomewhere.workers.dev), lists the same models as the live Worker and adds `arUrl` and `arSizeMb` for each copy. `/ar/` uses it on every host except the live site, so the live site is unchanged.
 - **Current copies:**
 
 | Model | Full | AR copy |
 | --- | --- | --- |
 | Euro | 34 MB, 829k triangles, 4096 px textures | 6.5 MB, 249k triangles, 2048 px textures |
-| Batman | 41 MB, 1.07M triangles, 8192 px texture | 4.9 MB, 334k triangles, 4096 px texture |
+| Wareatea | 41 MB, 1.07M triangles, 8192 px texture | 4.9 MB, 334k triangles, 4096 px texture |
 
 - **Making one** (glTF Transform 4.5 and KTX-Software 4.4 on the path):
 
