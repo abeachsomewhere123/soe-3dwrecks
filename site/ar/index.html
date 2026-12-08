@@ -176,7 +176,9 @@
 
             // Share a link to one model: /ar/?model=euro (add &mode=ar to prompt for AR)
             const params = new URLSearchParams(location.search);
-            const requested = params.get('model');
+            // Old links to the wreck before it was renamed still open it.
+            const ALIASES = { batman: 'wareatea' };
+            const requested = ALIASES[params.get('model')] && !models[params.get('model')] ? ALIASES[params.get('model')] : params.get('model');
             const initial = requested && models[requested] ? requested : keys[0];
 
             // BelowJS hardcodes "BelowJS" as the info panel title, so swap it here.
