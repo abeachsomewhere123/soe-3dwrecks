@@ -78,18 +78,18 @@ For a card picture, add `site/thumbnails/<file>.jpg` (e.g. `Euro.jpg`, 800×500)
 
 Replacing a file under the same name reaches returning visitors within a day.
 
-## AR copies of the models (dev site only)
+## AR copies of the models
 
 The AR page loads a lighter copy of each model when one exists, because the full models are too heavy for tabletop AR on a headset or phone. A wreck at table size shows no visible difference.
 
 - **Where:** the `soeglb-ar` bucket, under the same file name as the model (`Euro.glb`, `Wareatea.glb`). A model without a copy loads its full file.
-- **How they're served:** the dev Worker, `shipwreck-models-dev` (https://shipwreck-models-dev.abeachsomewhere.workers.dev), lists the same models as the live Worker and adds `arUrl` and `arSizeMb` for each copy. `/ar/` uses it on every host except the live site, so the live site is unchanged.
+- **How they're served:** the Worker's `AR_MODELS` binding adds `arUrl` and `arSizeMb` to each model that has a copy, and `/ar/` loads that file. The live site reads the live Worker; every other host (the dev site, local testing) reads the dev Worker, `shipwreck-models-dev`, which has the same bindings.
 - **Current copies:**
 
 | Model | Full | AR copy |
 | --- | --- | --- |
 | Euro | 34 MB, 829k triangles, 4096 px textures | 6.5 MB, 249k triangles, 2048 px textures |
-| Wareatea | 41 MB, 1.07M triangles, 8192 px texture | 4.9 MB, 334k triangles, 4096 px texture |
+| Wareatea (170 ft) | 41 MB, 1.07M triangles, 8192 px texture | 4.9 MB, 334k triangles, 4096 px texture |
 
 - **Making one** (glTF Transform 4.5 and KTX-Software 4.4 on the path):
 
@@ -104,7 +104,6 @@ gltf-transform draco e.glb Model-AR.glb
 
 Check that the copy's bounding box matches the full model's to within a few millimetres: the viewer centres the model on it, and the wreck extras (markers, reconstruction) are placed in the file's own coordinates. Use Draco rather than Meshopt, which quantises positions behind a node transform.
 
-**To take this live:** add the `AR_MODELS` binding to the main Worker (the `[env.dev]` block in `wrangler.toml` shows it), deploy, then merge `dev` into `main`. Until then the live AR page keeps loading the full files.
 
 ## Deploying the Worker
 

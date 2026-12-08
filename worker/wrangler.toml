@@ -18,6 +18,11 @@ routes = [
 binding = "MODELS"
 bucket_name = "soeglb"
 
+# Lighter copies of the models for the AR page (same file names).
+[[r2_buckets]]
+binding = "AR_MODELS"
+bucket_name = "soeglb-ar"
+
 [observability]
 enabled = true
 
