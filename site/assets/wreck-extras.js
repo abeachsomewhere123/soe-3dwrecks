@@ -672,9 +672,15 @@ function makeGhost(g, renderer) {
         return arr;
     };
     // Deck at side with sheer rising to both ends, more at the bow.
-    const deck = (x) => deckSide + (x > midship
+    const mainDeck = (x) => deckSide + (x > midship
         ? sheerBow * ((x - midship) / (g.bow - midship)) ** 2
         : sheerStern * ((midship - x) / (midship - g.stern)) ** 2);
+    // Raised decks: a raised quarterdeck or poop aft, a forecastle forward
+    // (hull.raised: from, to, height above the main deck). The shell plating
+    // runs up to them and they step down at their breaks.
+    const raised = h.raised || [];
+    const raisedAt = (x) => raised.find((r) => x >= r.from && x <= r.to);
+    const deck = (x) => mainDeck(x) + (raisedAt(x)?.height ?? 0);
     // Stern of a single screw steamer: the hull runs aft to a thin
     // propeller post; aft of it is the open aperture for the propeller, then
     // the rudder hung on the sternpost, all under the counter, which
@@ -709,6 +715,7 @@ function makeGhost(g, renderer) {
     const XS = [];
     for (let i = 0; i <= 80; i++) XS.push(g.stern + (i / 80) * L);
     XS.push(propPost - 0.002, propPost + 0.002, sternpost);
+    for (const r of raised) for (const b of [r.from, r.to]) if (b > g.stern + 0.01 && b < g.bow - 0.01) XS.push(b - 0.002, b + 0.002);
     XS.sort((a, b) => a - b);
     const STATIONS = XS.length - 1;
     const ROWS = 16;
@@ -724,7 +731,7 @@ function makeGhost(g, renderer) {
     // browser. UVs are in metres in the ship's frame, set before the twist
     // is applied, so paint lines (the waterline, plating seams) stay level
     // with the ship.
-    const mats = shipMaterials(h.waterline ?? 2.9, g.colours || {});
+    const mats = shipMaterials(h.waterline ?? 2.9, g.colours || {}, g.name?.text || 'EURO');
     const meshes = [];
     const fadeHooks = [];   // extra things to fade with the reconstruction (the lamp's light)
     const shipGroup = new THREE.Group();
@@ -769,8 +776,9 @@ function makeGhost(g, renderer) {
         const side = j < ROWS ? -1 : 1;
         return hullPoint(x, side, j < ROWS ? 1 - j / ROWS : (j - ROWS) / ROWS);
     }, sideUV), mats.hull, 'given');
+    const bulwarkAt = (x) => { const r = raisedAt(x); return r ? (r.bulwark ?? 0.12) : bulwark; };
     for (const side of [-1, 1]) {
-        addMesh(gridGeo(2, (x, j) => [x, deck(x) + j * bulwark, side * breadth(x)], sideUV), mats.hull, 'given');
+        addMesh(gridGeo(2, (x, j) => [x, deck(x) + j * bulwarkAt(x), side * breadth(x)], sideUV), mats.hull, 'given');
     }
     addMesh(gridGeo(2, (x, j) => [x, deck(x), (j ? 1 : -1) * breadth(x)], (p) => [p[0], p[2]]), mats.deck, 'given');
 
@@ -793,14 +801,14 @@ function makeGhost(g, renderer) {
     // Rubbing strake at deck level and a timber cap rail on the bulwarks.
     for (const side of [-1, 1]) {
         tube(along((x) => [x, deck(x) - 0.12, side * (breadth(x) + 0.07)]), 0.11, mats.rubbing || mats.blackSteel, 160);
-        tube(along((x) => [x, deck(x) + bulwark + 0.03, side * breadth(x)]), 0.06, mats.weatheredTimber, 160);
+        tube(along((x) => [x, deck(x) + bulwarkAt(x) + 0.03, side * breadth(x)]), 0.06, mats.weatheredTimber, 160);
     }
 
     // Her name on both bows.
     const nameAt = g.name?.at ?? g.bow - 3.2, nameY = g.name?.height ?? -0.55;
     for (const side of [-1, 1]) {
         const slope = (breadth(nameAt + 0.1) - breadth(nameAt - 0.1)) / 0.2;
-        const plane = new THREE.PlaneGeometry(2.6, 0.65);
+        const plane = new THREE.PlaneGeometry(2.6 * (mats.name.map.image.width / 512), 0.65);
         // Face out from the hull side as it narrows towards the stem.
         plane.rotateY(side > 0 ? -Math.atan(slope) : Math.PI + Math.atan(slope));
         plane.translate(nameAt, deck(nameAt) + nameY, side * (breadth(nameAt) + 0.03));
@@ -812,6 +820,127 @@ function makeGhost(g, renderer) {
         geo.translate((x0 + x1) / 2, y0 + height / 2, 0);
         return addMesh(geo, material);
     };
+
+    // A ship's boat in chocks on a deckhouse roof, with radial davits.
+    const shipsBoat = (b, top, hostWidth) => {
+        const geo = new THREE.SphereGeometry(1, 28, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+        geo.scale(b.length / 2, 0.75, (b.beam ?? 1.6) / 2);
+        const bz = b.z ?? 0;
+        geo.translate(b.at, top + 1.0, bz);
+        addMesh(geo, mats.boat);
+        const rim = new THREE.TorusGeometry(1, 0.05, 6, 40);
+        rim.rotateX(Math.PI / 2);
+        rim.scale(b.length / 2, 1, (b.beam ?? 1.6) / 2);
+        rim.translate(b.at, top + 1.0, bz);
+        addMesh(rim, mats.weatheredTimber);
+        if (b.cover) {
+            // Canvas cover over the boat, ridged on its strongbacks.
+            const cover = new THREE.SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+            cover.scale(b.length / 2, 0.35, (b.beam ?? 1.6) / 2 + 0.03);
+            addMesh(cover.translate(b.at, top + 1.0, bz), mats.canvas);
+            for (let k = -2; k <= 2; k++) {
+                const x = b.at + k * b.length * 0.17, half = ((b.beam ?? 1.6) / 2 + 0.05) * Math.sqrt(1 - (k * 0.34) ** 2);
+                const arc = new THREE.TorusGeometry(1, 0.025, 6, 16, Math.PI).scale(half, 0.36 * Math.sqrt(1 - (k * 0.34) ** 2), 1).rotateY(Math.PI / 2);
+                addMesh(arc.translate(x, top + 1.0, bz), mats.rope);
+            }
+        }
+        for (const dx of [-b.length * 0.3, b.length * 0.3]) {
+            const chock = new THREE.BoxGeometry(0.3, 0.45, (b.beam ?? 1.6) * 0.8).translate(b.at + dx, top + 0.225, bz);
+            addMesh(chock, mats.weatheredTimber);
+        }
+        // Radial davits at each end, standing on the outboard side.
+        if (b.davits) {
+            const dh = b.davitHeight ?? 2.05;
+            const sides = b.davits === 'both' ? [-1, 1] : [Math.sign(bz || 1)];
+            for (const sd of sides) {
+                const out = sd * (hostWidth / 2 - 0.15), reach = b.davits === 'both' ? bz + sd * 0.35 : bz;
+                for (const dx of [-b.length / 2 + 0.25, b.length / 2 - 0.25]) {
+                    const x = b.at + dx;
+                    tube([[x, top, out], [x, top + dh * 0.7, out], [x, top + dh, out - sd * 0.3], [x, top + dh - 0.05, reach]], 0.06, mats.boat, 16);
+                    bar([x, top + dh - 0.1, reach], [x, top + 1.25, reach], 0.008, mats.wire, 4);
+                }
+            }
+        }
+        // Thwarts.
+        const bz2 = b.z ?? 0;
+        for (let k = -1; k <= 1; k++) box(b.at + k * b.length * 0.25 - 0.1, b.at + k * b.length * 0.25 + 0.1, top + 0.72, 0.05, (b.beam ?? 1.6) * 0.85, mats.weatheredTimber).translateZ(bz2);
+    };
+
+    // Raised decks: a bulkhead at each break, and pipe rails on stanchions
+    // round their edges (as drawn on the builder's plan).
+    for (const r of raised) {
+        for (const bx of [r.from, r.to]) {
+            if (bx <= g.stern + 0.01 || bx >= g.bow - 0.01) continue;
+            const low = mainDeck(bx);
+            box(bx - 0.04, bx + 0.04, low - 0.05, r.height + 0.05, 2 * breadth(bx) - 0.04, mats.paint);
+            // Rail across the break, with a gap for the ladder.
+            for (const side of [-1, 1]) {
+                const z0 = side * 0.6, z1 = side * (breadth(bx) - 0.1), y = low + r.height + 1.0, xr = bx + (bx === r.to ? -0.1 : 0.1);
+                bar([xr, y, z0], [xr, y, z1], 0.025, mats.blackSteel, 6);
+                bar([xr, y - 0.5, z0], [xr, y - 0.5, z1], 0.018, mats.blackSteel, 6);
+                bar([xr, low + r.height, z0], [xr, y, z0], 0.025, mats.blackSteel, 6);
+            }
+            // Ladder down to the main deck on the centreline.
+            const top = [bx, low + r.height, 0], dir = bx === r.to ? 1 : -1, foot = [bx + dir * r.height * 0.55, low, 0];
+            for (const dz of [-0.3, 0.3]) bar([top[0], top[1] + 0.9, dz], [foot[0], foot[1], dz], 0.025, mats.blackSteel, 6);
+            for (let k = 1; k < 8; k++) {
+                const t = k / 8;
+                bar([top[0] + (foot[0] - top[0]) * t, top[1] + (foot[1] - top[1]) * t, -0.3], [top[0] + (foot[0] - top[0]) * t, top[1] + (foot[1] - top[1]) * t, 0.3], 0.03, mats.weatheredTimber, 4);
+            }
+        }
+        if (r.rails !== false) {
+            const x0 = Math.max(r.from, g.stern + 0.3), x1 = Math.min(r.to, g.bow - 0.4);
+            for (const side of [-1, 1]) {
+                const edge = (x) => side * (breadth(x) - 0.05);
+                const run = (dy) => { const pts = []; for (let k = 0; k <= 40; k++) { const x = x0 + (x1 - x0) * k / 40; pts.push([x, deck(x) + dy, edge(x)]); } return pts; };
+                tube(run(1.0), 0.028, mats.blackSteel, 80);
+                tube(run(0.65), 0.018, mats.blackSteel, 80);
+                tube(run(0.33), 0.018, mats.blackSteel, 80);
+                for (let x = x0; x <= x1 + 0.01; x += 1.4) bar([x, deck(x), edge(x)], [x, deck(x) + 1.02, edge(x)], 0.028, mats.blackSteel, 6);
+            }
+        }
+    }
+    // Portholes in the shell plating (hull.portholes: runs of from, to,
+    // spacing and depth below the deck edge), brass rims facing out.
+    for (const run of h.portholes || []) {
+        for (let x = run.from; x <= run.to + 0.01; x += run.spacing ?? 1.6) {
+            const slope = (breadth(x + 0.1) - breadth(x - 0.1)) / 0.2, y = deck(x) - (run.below ?? 0.6);
+            for (const side of [-1, 1]) {
+                const ang = side > 0 ? -Math.atan(slope) : Math.atan(slope);
+                addMesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20).rotateY(ang).translate(x, y, side * (breadth(x) + 0.015)), mats.brass);
+                const glass = new THREE.CircleGeometry(0.14, 20);
+                if (side < 0) glass.rotateY(Math.PI);
+                addMesh(glass.rotateY(ang).translate(x, y, side * (breadth(x) + 0.012)), mats.glass);
+            }
+        }
+    }
+    // Anchors stowed in their hawse pipes on both bows (anchors: at, below
+    // the deck edge): a dark rim round the pipe, a stockless anchor home in it.
+    if (g.anchors) {
+        const a = g.anchors, x = a.at, y = deck(x) - (a.below ?? 1.0), slope = (breadth(x + 0.1) - breadth(x - 0.1)) / 0.2;
+        for (const side of [-1, 1]) {
+            const ang = side > 0 ? -Math.atan(slope) : Math.atan(slope), z = side * (breadth(x) + 0.05);
+            addMesh(new THREE.TorusGeometry(0.28, 0.08, 8, 20).rotateY(ang).translate(x, y, z), mats.blackSteel);
+            const anchor = new THREE.Group();
+            const shank = new THREE.CylinderGeometry(0.07, 0.08, 1.5, 10).translate(0, -0.75, 0);
+            const crown = new THREE.BoxGeometry(0.9, 0.22, 0.2).translate(0, -1.5, 0);
+            const flukeL = new THREE.BoxGeometry(0.16, 0.75, 0.32).rotateZ(0.35).translate(-0.34, -1.2, 0);
+            const flukeR = new THREE.BoxGeometry(0.16, 0.75, 0.32).rotateZ(-0.35).translate(0.34, -1.2, 0);
+            const parts = [shank, crown, flukeL, flukeR];
+            // A stocked (Admiralty pattern) anchor has its stock across the
+            // head of the shank, at right angles to the arms.
+            if (a.stocked) parts.push(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8).rotateX(Math.PI / 2).translate(0, -0.08, 0));
+            for (const geo of parts) addMesh(geo.rotateY(ang).translate(x - 0.15, y + 0.05, z + side * 0.12), mats.blackSteel);
+        }
+    }
+    // Cargo hatches: coamings with tarpaulins battened down over the covers.
+    for (const ht of g.hatches || []) {
+        const base = deck((ht.from + ht.to) / 2), hh = ht.height ?? 0.7;
+        box(ht.from, ht.to, base - 0.05, hh + 0.05, ht.width, mats.paint);
+        box(ht.from + 0.03, ht.to - 0.03, base + hh, 0.08, ht.width - 0.06, mats.canvas);
+        for (const side of [-1, 1]) box(ht.from, ht.to, base + hh - 0.22, 0.08, 0.04, mats.blackSteel).translateZ(side * (ht.width / 2 + 0.03));
+        for (let x = ht.from + 0.6; x < ht.to - 0.3; x += 1.2) box(x - 0.04, x + 0.04, base + hh + 0.08, 0.025, ht.width - 0.05, mats.weatheredTimber);
+    }
 
     // Engine and boiler casing, with the wheelhouse on its forward end.
     let casingTop = deckSide;
@@ -875,48 +1004,7 @@ function makeGhost(g, renderer) {
             box(k.from, k.to, casingTop, 0.55, k.width ?? 1.8, mats.weatheredTimber);
             box(k.from + 0.08, k.to - 0.08, casingTop + 0.55, 0.04, (k.width ?? 1.8) - 0.16, mats.glass);
         }
-        // Ship's boat on the after end of the casing, in chocks.
-        if (c.boat) {
-            const b = c.boat;
-            const geo = new THREE.SphereGeometry(1, 28, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
-            geo.scale(b.length / 2, 0.75, (b.beam ?? 1.6) / 2);
-            const bz = b.z ?? 0;
-            geo.translate(b.at, casingTop + 1.0, bz);
-            addMesh(geo, mats.boat);
-            const rim = new THREE.TorusGeometry(1, 0.05, 6, 40);
-            rim.rotateX(Math.PI / 2);
-            rim.scale(b.length / 2, 1, (b.beam ?? 1.6) / 2);
-            rim.translate(b.at, casingTop + 1.0, bz);
-            addMesh(rim, mats.weatheredTimber);
-            if (b.cover) {
-                // Canvas cover over the boat, ridged on its strongbacks.
-                const cover = new THREE.SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-                cover.scale(b.length / 2, 0.35, (b.beam ?? 1.6) / 2 + 0.03);
-                addMesh(cover.translate(b.at, casingTop + 1.0, bz), mats.canvas);
-                for (let k = -2; k <= 2; k++) {
-                    const x = b.at + k * b.length * 0.17, half = ((b.beam ?? 1.6) / 2 + 0.05) * Math.sqrt(1 - (k * 0.34) ** 2);
-                    const arc = new THREE.TorusGeometry(1, 0.025, 6, 16, Math.PI).scale(half, 0.36 * Math.sqrt(1 - (k * 0.34) ** 2), 1).rotateY(Math.PI / 2);
-                    addMesh(arc.translate(x, casingTop + 1.0, bz), mats.rope);
-                }
-            }
-            for (const dx of [-b.length * 0.3, b.length * 0.3]) {
-                const chock = new THREE.BoxGeometry(0.3, 0.45, (b.beam ?? 1.6) * 0.8).translate(b.at + dx, casingTop + 0.225, bz);
-                addMesh(chock, mats.weatheredTimber);
-            }
-            // Radial davits at each end, standing on the outboard side.
-            if (b.davits) {
-                const dh = b.davitHeight ?? 2.05;
-                const sides = b.davits === 'both' ? [-1, 1] : [Math.sign(bz || 1)];
-                for (const sd of sides) {
-                    const out = sd * ((g.casing?.width ?? 4) / 2 - 0.15), reach = b.davits === 'both' ? bz + sd * 0.35 : bz;
-                    for (const dx of [-b.length / 2 + 0.25, b.length / 2 - 0.25]) {
-                        const x = b.at + dx;
-                        tube([[x, casingTop, out], [x, casingTop + dh * 0.7, out], [x, casingTop + dh, out - sd * 0.3], [x, casingTop + dh - 0.05, reach]], 0.06, mats.boat, 16);
-                        bar([x, casingTop + dh - 0.1, reach], [x, casingTop + 1.25, reach], 0.008, mats.wire, 4);
-                    }
-                }
-            }
-        }
+        for (const b of [].concat(c.boat || [], c.boats || [])) shipsBoat(b, casingTop, c.width);
     }
     // Bridge house: a second tier on the casing, its roof the open bridge
     // around the wheelhouse, with a rail, and ladders down to the deck forward.
@@ -1025,6 +1113,39 @@ function makeGhost(g, renderer) {
         inside.bounds = { x0: w.from - 0.2, x1: w.to + 0.2, y0: floor - 0.3, y1: roof + 0.3, z: hw + 0.2 };
     }
 
+    // Open navigating bridge: a narrow platform right across the ship on
+    // cross-braced trestles, with a rail, a canvas dodger, the wheel and
+    // the binnacle, and a ladder up from the deck below.
+    if (g.openBridge) {
+        const ob = g.openBridge, mid = (ob.from + ob.to) / 2;
+        const house = (g.deckhouses || []).find((d) => mid >= d.from && mid <= d.to);
+        const base = house ? deck((house.from + house.to) / 2) + house.height : deck(mid);
+        const top = base + ob.height, hw = (ob.width ?? 2 * breadth(mid)) / 2;
+        box(ob.from, ob.to, top, 0.08, hw * 2, mats.deck);
+        for (const z of [-hw + 0.3, -hw * 0.33, hw * 0.33, hw - 0.3]) {
+            for (const x of [ob.from + 0.08, ob.to - 0.08]) bar([x, base, z], [x, top, z], 0.05, mats.blackSteel, 8);
+            bar([ob.from + 0.08, base, z], [ob.to - 0.08, top, z], 0.025, mats.blackSteel, 6);
+            bar([ob.to - 0.08, base, z], [ob.from + 0.08, top, z], 0.025, mats.blackSteel, 6);
+        }
+        const ry = top + 1.0, corners = [[ob.from, ry, -hw], [ob.to, ry, -hw], [ob.to, ry, hw], [ob.from, ry, hw]];
+        for (let k = 0; k < 4; k++) { bar(corners[k], corners[(k + 1) % 4], 0.025, mats.blackSteel, 6); bar([corners[k][0], top + 0.5, corners[k][2]], [corners[(k + 1) % 4][0], top + 0.5, corners[(k + 1) % 4][2]], 0.015, mats.blackSteel, 4); }
+        for (let z = -hw; z <= hw + 0.01; z += hw / 3) for (const x of [ob.from, ob.to]) bar([x, top, z], [x, ry, z], 0.022, mats.blackSteel, 6);
+        addMesh(new THREE.BoxGeometry(0.02, 0.85, hw * 2 - 0.1).translate(ob.to + 0.03, top + 0.55, 0), mats.canvas);
+        // Wheel and binnacle on the centreline.
+        const wx = ob.from + 0.35;
+        addMesh(new THREE.TorusGeometry(0.42, 0.035, 8, 28).rotateY(Math.PI / 2).translate(wx, top + 1.05, 0), mats.darkTimber);
+        for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; bar([wx, top + 1.05, 0], [wx, top + 1.05 + Math.sin(a) * 0.55, Math.cos(a) * 0.55], 0.02, mats.darkTimber, 5); }
+        addMesh(new THREE.BoxGeometry(0.25, 0.9, 0.25).translate(wx - 0.15, top + 0.5, 0), mats.timber);
+        addMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.9, 14).translate(ob.to - 0.35, top + 0.5, 0), mats.timber);
+        addMesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(ob.to - 0.35, top + 0.95, 0), mats.brass);
+        // Ladders up from the deckhouse roof (or the deck) each side.
+        for (const side of [-1, 1]) {
+            const z = side * (hw - 0.7), a = [ob.from, top, z], f = [ob.from - ob.height * 0.5, base, z];
+            for (const dz of [-0.22, 0.22]) bar([a[0], a[1] + 0.9, z + dz], [f[0], f[1], z + dz], 0.022, mats.blackSteel, 6);
+            for (let k = 1; k < 8; k++) { const t = k / 8; bar([a[0] + (f[0] - a[0]) * t, a[1] + (f[1] - a[1]) * t, z - 0.22], [a[0] + (f[0] - a[0]) * t, a[1] + (f[1] - a[1]) * t, z + 0.22], 0.018, mats.blackSteel, 4); }
+        }
+    }
+
     // Funnel over the boiler, raked aft, black topped.
     let funnelTop = roof;
     if (g.funnel) {
@@ -1099,8 +1220,10 @@ function makeGhost(g, renderer) {
         const geo = new THREE.CylinderGeometry(0.09, 0.16, m.height, 14, 1, true);
         geo.translate(0, m.height / 2, 0).rotateZ(rk).translate(m.at, base, 0);
         addMesh(geo, mats.mast);
-        const ct = along(0.72);
-        bar([ct[0], ct[1], -1.0], [ct[0], ct[1], 1.0], 0.05, mats.mast);   // crosstrees
+        if (m.crosstrees !== false) {
+            const ct = along(0.72);
+            bar([ct[0], ct[1], -1.0], [ct[0], ct[1], 1.0], 0.05, mats.mast);   // crosstrees
+        }
     });
     // Standing rigging, from the data where given: shrouds (to the rail
     // abaft the mast) with ratlines, backstays, forestays, a stay between
@@ -1133,6 +1256,25 @@ function makeGhost(g, renderer) {
             for (const dx of r.backstays || []) wire(head, rail(m.at - dx, side));
         }
         for (const x of r.forestays || []) wire(x === 'stem' ? head : hounds, [g.bow, deck(g.bow) + bulwark, 0]);
+        // Cargo derricks: booms heeled at the mast, topped up over the
+        // hatch, each with its topping lift to the mast and a cargo block.
+        for (const dk of m.derricks || []) {
+            const dir = dk.toward === 'fore' ? 1 : -1, el = THREE.MathUtils.degToRad(dk.elevation ?? 50), sp = THREE.MathUtils.degToRad(dk.spread ?? 0);
+            const heel = [m.at + dir * 0.35, deck(m.at) + (dk.heel ?? 2.0), 0];
+            const L = dk.length ?? 9;
+            const head = [heel[0] + dir * L * Math.cos(el) * Math.cos(sp), heel[1] + L * Math.sin(el), L * Math.cos(el) * Math.sin(sp)];
+            const boom = new THREE.CylinderGeometry(0.09, 0.14, L, 12, 1, true);
+            const A = new THREE.Vector3(...heel), B = new THREE.Vector3(...head), d = B.clone().sub(A);
+            boom.translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize())).translate(...heel);
+            addMesh(boom, mats.mast);
+            addMesh(new THREE.TorusGeometry(0.18, 0.05, 6, 14).translate(heel[0], heel[1], 0), mats.blackSteel);   // gooseneck band
+            wire(head, mastPoint(k, r.hounds ?? 0.7), 0.014);
+            // Cargo block and fall hanging from the head.
+            addMesh(new THREE.BoxGeometry(0.16, 0.32, 0.12).translate(head[0], head[1] - 0.3, head[2]), mats.blackSteel);
+            wire([head[0], head[1] - 0.45, head[2]], [head[0], head[1] - (dk.fall ?? 3.5), head[2]], 0.012);
+            addMesh(new THREE.TorusGeometry(0.1, 0.025, 6, 12).translate(head[0], head[1] - (dk.fall ?? 3.5) - 0.1, head[2]), mats.blackSteel);
+            wire([head[0], head[1] - 0.45, head[2]], [heel[0], deck(heel[0]) + 0.6, 0], 0.012);
+        }
         // Masthead (steaming) light on the fore side of the mast.
         if (r.light) {
             const p = mastPoint(k, r.light);
@@ -1194,6 +1336,22 @@ function makeGhost(g, renderer) {
         const base = deck((d.from + d.to) / 2);
         box(d.from, d.to, base - 0.3, d.height + 0.3, d.width, mats.deckhouse || mats.paint);
         box(d.from - 0.05, d.to + 0.05, base + d.height, 0.06, d.width + 0.1, mats.deck);
+        const roofY = base + d.height + 0.06;
+        for (const b of d.boats || []) shipsBoat(b, roofY, d.width);
+        if (d.roofRail) {
+            // Boat deck rail round the roof, on stanchions.
+            const hz = d.width / 2 - 0.05, cs = [[d.from, -hz], [d.to, -hz], [d.to, hz], [d.from, hz]];
+            for (let k = 0; k < 4; k++) {
+                const [x0, z0] = cs[k], [x1, z1] = cs[(k + 1) % 4];
+                bar([x0, roofY + 1.0, z0], [x1, roofY + 1.0, z1], 0.025, mats.boat, 6);
+                bar([x0, roofY + 0.5, z0], [x1, roofY + 0.5, z1], 0.016, mats.boat, 4);
+                const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.3));
+                for (let i = 0; i <= n; i++) bar([x0 + (x1 - x0) * i / n, roofY, z0 + (z1 - z0) * i / n], [x0 + (x1 - x0) * i / n, roofY + 1.02, z0 + (z1 - z0) * i / n], 0.022, mats.boat, 6);
+            }
+        }
+        for (const x of d.lifebuoys || []) {
+            for (const side of [-1, 1]) addMesh(new THREE.TorusGeometry(0.31, 0.07, 10, 28).translate(x, roofY + 0.62, side * (d.width / 2 + 0.02)), mats.boat);
+        }
         for (const x of d.portholes || []) {
             for (const side of [-1, 1]) {
                 const y = base + d.height * 0.6, z = side * (d.width / 2 + 0.02);
@@ -1349,7 +1507,7 @@ function makeGhost(g, renderer) {
         box(sternpost - rudderLength - 0.3, propPost, 0, 0.2, 0.2, mats.hull);
         const px = (propPost + sternpost) / 2;
         const py = counterBottom / 2 + 0.1;
-        const radius = Math.min(1.25, counterBottom / 2 - 0.2);
+        const radius = h.propRadius ?? Math.min(1.25, counterBottom / 2 - 0.2);
         const hub = new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16);
         hub.rotateZ(Math.PI / 2);
         hub.translate(px, py, 0);
@@ -1430,8 +1588,8 @@ function boxUV(geo) {
 // Euro's actual colours are not recorded in our sources.
 
 let shipMaterialCache = null;
-function shipMaterials(waterline, colours = {}) {
-    const key = JSON.stringify([waterline, colours]);
+function shipMaterials(waterline, colours = {}, nameText = 'EURO') {
+    const key = JSON.stringify([waterline, colours, nameText]);
     if (shipMaterialCache?.key === key) return shipMaterialCache.mats;
     const texture = (canvas, repeatU, repeatV, colour = true) => {
         const t = new THREE.CanvasTexture(canvas);
@@ -1445,7 +1603,7 @@ function shipMaterials(waterline, colours = {}) {
 
     const hull = drawWeatheredHull(waterline);
     const deck = drawWeatheredDeck();
-    const paint = drawWeatheredDeckhouse(colours.deckhouse);
+    const paint = drawWeatheredDeckhouse(colours.deckhouse, colours.weathering ?? 1);
     const timber = drawTimber();
     const rustyBlack = drawRustyBlack();
     const grimyWhite = drawGrimyWhite();
@@ -1456,7 +1614,7 @@ function shipMaterials(waterline, colours = {}) {
         deckhouseCanvas: paint,
         timber: standard({ map: texture(timber, 1 / 2, 1 / 2), roughness: 0.45, metalness: 0 }),
         mast: standard({ map: texture(timber, 1 / 2, 1 / 2), color: colours.masts || '#d9b98c', roughness: 0.5, metalness: 0 }),
-        funnel: standard({ map: texture(drawWeatheredFunnel(colours.funnel, colours.funnelTop), 1, 1), roughness: 0.7, metalness: 0.1 }),
+        funnel: standard({ map: texture(drawWeatheredFunnel(colours.funnel, colours.funnelTop, colours.weathering ?? 1), 1, 1), roughness: 0.7, metalness: 0.1 }),
         blackSteel: standard({ map: texture(rustyBlack, 1 / 2, 1 / 2), roughness: 0.65, metalness: 0.25 }),
         wire: standard({ color: '#2b2b2b', roughness: 0.6, metalness: 0.4 }),
         brass: standard({ color: '#c09444', roughness: 0.35, metalness: 0.55 }),
@@ -1473,7 +1631,7 @@ function shipMaterials(waterline, colours = {}) {
         lampWhite: standard({ color: '#fffbe8', emissive: '#fff2c8', emissiveIntensity: 0.8, roughness: 0.1, metalness: 0 }),
         lampGreen: standard({ color: '#4fe08a', emissive: '#1fc060', emissiveIntensity: 0.9, roughness: 0.1, metalness: 0 }),
         lampRed: standard({ color: '#ff5a4a', emissive: '#e02a1a', emissiveIntensity: 0.9, roughness: 0.1, metalness: 0 }),
-        name: standard({ map: drawName('EURO'), alphaTest: 0.3, roughness: 0.6, metalness: 0 }),
+        name: standard({ map: drawName(nameText), alphaTest: 0.3, roughness: 0.6, metalness: 0 }),
         darkTimber: standard({ map: texture(timber, 1 / 2, 1 / 2), color: '#7a5a44', roughness: 0.4, metalness: 0 }),
         iron: standard({ color: '#2c3a30', roughness: 0.5, metalness: 0.35 }),
         red: standard({ color: '#8e1d18', roughness: 0.45, metalness: 0.2 }),
@@ -2421,11 +2579,14 @@ function drawWeatheredHull(waterline) {
 // The deckhouse sides, 4 m long by 2.4 m from 0.3 m below the deck line:
 // grime splashed up from the deck, streaks down from the roof edge, rust
 // at the rivets of the lower seam.
-function drawWeatheredDeckhouse(colour = '#4a4339') {
+function drawWeatheredDeckhouse(colour = '#4a4339', weathering = 1) {
     const W = 4 * PX * 2, H = Math.round(2.4 * PX * 2);
     const canvas = canvasOf(W, H), c = canvas.getContext('2d');
     const random = seededRandom(401);
     c.fillStyle = colour; c.fillRect(0, 0, W, H);
+    // Everything after the base coat is wear, scaled by the data's weathering
+    // (1 as before; lower for a ship photographed fresh from a refit).
+    c.globalAlpha = weathering;
     blotches(c, W, H, 70, ['rgba(255,250,235,0.05)', 'rgba(0,0,0,0.14)'], 402, [30, 160]);
     // Streaks from the roof edge (canvas top).
     for (let x = 0; x < W; x += 6 + random() * 24) {
@@ -2448,24 +2609,28 @@ function drawWeatheredDeckhouse(colour = '#4a4339') {
         if (random() < 0.08) rustStreak(c, x, seam - 8, 20 + random() * 60, 3, random, 0.6);
     }
     for (let k = 0; k < 60; k++) chip(c, random() * W, random() * H, 1 + Math.pow(random(), 3) * 4, random);
-    noiseFill(c, W, H, 9, 403);
+    c.globalAlpha = 1;
+    noiseFill(c, W, H, 9 * weathering, 403);
     return canvas;
 }
 
 // Funnel: heat-faded body, a sooty black top, soot and rust running down
 // under it, rivet bands, grime at the foot.
-function drawWeatheredFunnel(colour = '#c4a165', topFraction = 0.17) {
+function drawWeatheredFunnel(colour = '#c4a165', topFraction = 0.17, weathering = 1) {
     const W = 512, H = 1024, top = Math.round(H * topFraction);
     const canvas = canvasOf(W, H), c = canvas.getContext('2d');
     const random = seededRandom(501);
     c.fillStyle = colour; c.fillRect(0, 0, W, H);
+    c.globalAlpha = weathering;
     // Faded towards the top by the heat.
     const fade = c.createLinearGradient(0, top, 0, H);
     fade.addColorStop(0, 'rgba(230,200,180,0.22)'); fade.addColorStop(0.5, 'rgba(230,200,180,0.06)'); fade.addColorStop(1, 'rgba(0,0,0,0.12)');
     c.fillStyle = fade; c.fillRect(0, top, W, H - top);
     blotches(c, W, H, 50, ['rgba(255,255,255,0.05)', 'rgba(0,0,0,0.12)'], 502, [20, 90]);
     // Black top, sooty and a little rusty.
+    c.globalAlpha = 1;
     c.fillStyle = '#121212'; c.fillRect(0, 0, W, top);
+    c.globalAlpha = weathering;
     blotches(c, W, top, 40, ['rgba(80,50,30,0.25)', 'rgba(40,40,40,0.3)'], 503, [10, 60]);
     // Soot and rust running down from it.
     for (let x = 0; x < W; x += 4 + random() * 14) {
@@ -2484,7 +2649,8 @@ function drawWeatheredFunnel(colour = '#c4a165', topFraction = 0.17) {
     const foot = c.createLinearGradient(0, H, 0, H - 120);
     foot.addColorStop(0, 'rgba(20,15,10,0.5)'); foot.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = foot; c.fillRect(0, H - 120, W, 120);
-    noiseFill(c, W, H, 9, 504);
+    c.globalAlpha = 1;
+    noiseFill(c, W, H, 9 * weathering, 504);
     return canvas;
 }
 
@@ -2584,12 +2750,15 @@ function applyExteriorEnvironment(mats, renderer) {
 }
 
 function drawName(text) {
-    const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
+    // 512 px for four letters, wider for a longer name (the plane on the
+    // bow is sized from the canvas width).
+    const step = 112, width = Math.max(512, text.length * step + 64);
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = 128;
     const c = canvas.getContext('2d');
     c.fillStyle = '#f2efe6';
     c.font = 'bold 92px "Helvetica Neue", Arial, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    const step = 112, x0 = 256 - ((text.length - 1) * step) / 2;
+    const x0 = width / 2 - ((text.length - 1) * step) / 2;
     [...text].forEach((ch, i) => c.fillText(ch, x0 + i * step, 68));
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
