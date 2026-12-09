@@ -7,8 +7,6 @@
  "ghost": {
   "label": "Reconstruction, indicative",
   "sliderLabel": "Reconstruction (indicative)",
-  "note": "A representation. The hull is sized from her registered dimensions (170 x 26.1 x 11.4 ft) and placed on the scan by her boiler. The layout follows her builder's plans of February and November 1882: a long raised quarterdeck over the cabin, engine and boiler, an open bridge on trestles at its break, two cargo hatches, a raised forecastle, and a single boiler under a raked funnel. The plans stop short of the funnel and mast tops, so their heights are estimates, and her colours are not recorded.",
-  "planSource": "Builder's plans, 1882: Lloyd's Register Foundation Heritage & Education Centre",
   "keel": [
    1.95,
    -1.5081,
@@ -33,6 +31,8 @@
   "bow": 30.05,
   "beam": 7.96,
   "depth": 3.47,
+  "note": "A representation of her in the Holyman years (1904 to 1945), when she worked Bass Strait. The hull is sized from her registered dimensions (170 x 26.1 x 11.4 ft) and placed on the scan by her boiler. The layout follows her 1882 builder's plans for the hull and machinery, and photographs of her in Holyman service (Allan C. Green, State Library Victoria; Old Ship Picture Galleries; State Library of Tasmania) for the deckhouses, wheelhouse, boats, derricks and colours: black hull, white upperworks, and a white funnel with a black top. Positions taken from the photographs are approximate.",
+  "photoSource": "Photographs: Allan C. Green, State Library Victoria; Old Ship Picture Galleries; State Library of Tasmania. Plans: Lloyd's Register Foundation Heritage & Education Centre",
   "hull": {
    "deckAtSide": 3.47,
    "bulwark": 1.0,
@@ -48,80 +48,80 @@
    "raised": [
     {
      "from": -24.0,
-     "to": 4.0,
+     "to": 8.5,
      "height": 2.0
     },
     {
-     "from": 23.2,
+     "from": 21.3,
      "to": 30.05,
      "height": 2.0
     }
+   ],
+   "portholes": [
+    {
+     "from": -19.4,
+     "to": -10.6,
+     "spacing": 1.75,
+     "below": 0.75
+    },
+    {
+     "from": 23.6,
+     "to": 25.2,
+     "spacing": 1.6,
+     "below": 0.8
+    }
    ]
   },
-  "afterCasing": {
-   "from": -19.6,
-   "to": -17.3,
-   "width": 1.8,
-   "height": 0.35,
-   "skylight": {
-    "from": -19.4,
-    "to": -17.5,
-    "width": 1.4
-   }
-  },
-  "deckhouses": [
-   {
-    "from": -16.3,
-    "to": -14.6,
-    "width": 1.8,
-    "height": 1.4
-   },
-   {
-    "from": 4.0,
-    "to": 6.1,
-    "width": 6.6,
-    "height": 1.95,
-    "portholes": [
-     4.6,
-     5.5
-    ]
-   }
-  ],
-  "hatches": [
-   {
-    "from": -13.1,
-    "to": -9.3,
-    "width": 3.2,
-    "height": 0.8
-   },
-   {
-    "from": 7.2,
-    "to": 13.6,
-    "width": 2.9,
-    "height": 0.65
-   },
-   {
-    "from": 19.5,
-    "to": 22.2,
-    "width": 2.4,
-    "height": 0.75
-   }
-  ],
   "casing": {
-   "from": -4.9,
-   "to": 3.8,
-   "width": 2.4,
-   "height": 0.9,
-   "portholeSpacing": 0,
+   "from": -3.7,
+   "to": 8.3,
+   "width": 6.2,
+   "height": 2.3,
+   "portholeSpacing": 2.6,
+   "openings": [
+    {
+     "at": 7.7,
+     "type": "door"
+    },
+    {
+     "at": -3.0,
+     "type": "door"
+    }
+   ],
    "skylight": {
-    "from": -4.6,
-    "to": -2.6,
-    "width": 1.6
-   }
+    "from": -3.4,
+    "to": -2.2,
+    "width": 1.3
+   },
+   "boats": [
+    {
+     "at": 0.4,
+     "length": 6.0,
+     "beam": 1.9,
+     "z": -2.05,
+     "davits": true,
+     "davitHeight": 2.3
+    },
+    {
+     "at": 0.4,
+     "length": 6.0,
+     "beam": 1.9,
+     "z": 2.05,
+     "davits": true,
+     "davitHeight": 2.3
+    }
+   ]
   },
+  "wheelhouse": {
+   "from": 4.9,
+   "to": 8.2,
+   "width": 3.4,
+   "height": 2.1
+  },
+  "sidelights": true,
   "funnel": {
    "at": 1.7,
-   "radius": 0.72,
+   "radius": 0.67,
    "height": 10.0,
    "rake": 9,
    "guys": [
@@ -129,67 +129,179 @@
     1.6
    ],
    "guyBand": 0.8,
-   "whistleAt": 0.85
+   "whistleAt": 0.86
   },
-  "masts": [
+  "vents": [
    {
-    "at": -5.2,
-    "height": 16.0,
-    "rake": 9,
-    "rigging": {
-     "hounds": 0.72,
-     "shrouds": [
-      0.6,
-      1.6
-     ]
-    }
+    "at": 4.2,
+    "z": -1.5,
+    "height": 2.3,
+    "size": 1.3
    },
    {
+    "at": 4.2,
+    "z": 1.5,
+    "height": 2.3,
+    "size": 1.3
+   }
+  ],
+  "masts": [
+   {
     "at": 17.9,
-    "height": 18.0,
-    "rake": 9,
+    "height": 19.5,
+    "rake": 8,
     "rigging": {
      "hounds": 0.72,
      "shrouds": [
-      0.6,
-      1.6
+      0.2,
+      1.0,
+      1.8
      ],
+     "ratlines": true,
      "forestays": [
       "stem"
      ],
-     "light": 0.76
+     "light": 0.78
+    },
+    "derricks": [
+     {
+      "toward": "aft",
+      "length": 9.5,
+      "heel": 2.4,
+      "elevation": 55,
+      "spread": 14
+     },
+     {
+      "toward": "aft",
+      "length": 9.5,
+      "heel": 2.4,
+      "elevation": 55,
+      "spread": -14
+     }
+    ]
+   },
+   {
+    "at": -1.1,
+    "height": 10.6,
+    "rake": 8,
+    "crosstrees": false,
+    "rigging": {
+     "shrouds": []
     }
+   },
+   {
+    "at": -5.0,
+    "height": 17.8,
+    "rake": 8,
+    "rigging": {
+     "hounds": 0.72,
+     "shrouds": [
+      0.2,
+      1.0,
+      1.8
+     ],
+     "ratlines": true
+    },
+    "derricks": [
+     {
+      "toward": "aft",
+      "length": 9.0,
+      "heel": 2.2,
+      "elevation": 55,
+      "spread": 14
+     },
+     {
+      "toward": "aft",
+      "length": 9.0,
+      "heel": 2.2,
+      "elevation": 55,
+      "spread": -14
+     }
+    ]
    }
   ],
   "rigging": {
    "mainToFunnel": 0.9
   },
-  "openBridge": {
-   "from": 4.7,
-   "to": 6.0,
-   "width": 7.6,
-   "height": 1.85
-  },
+  "hatches": [
+   {
+    "from": -8.9,
+    "to": -6.2,
+    "width": 3.0,
+    "height": 0.8
+   },
+   {
+    "from": 9.6,
+    "to": 14.8,
+    "width": 2.9,
+    "height": 0.7
+   }
+  ],
+  "deckhouses": [
+   {
+    "from": -19.9,
+    "to": -9.3,
+    "width": 6.2,
+    "height": 2.4,
+    "portholes": [
+     -18.6,
+     -17.2,
+     -15.8,
+     -14.4,
+     -13.0,
+     -11.6,
+     -10.2
+    ],
+    "roofRail": true,
+    "boats": [
+     {
+      "at": -14.6,
+      "length": 5.4,
+      "beam": 1.8,
+      "z": -1.75,
+      "davits": true,
+      "davitHeight": 2.2
+     },
+     {
+      "at": -14.6,
+      "length": 5.4,
+      "beam": 1.8,
+      "z": 1.75,
+      "davits": true,
+      "davitHeight": 2.2
+     }
+    ],
+    "lifebuoys": [
+     -11.2,
+     -18.2
+    ]
+   }
+  ],
   "windlass": {
    "at": 28.3
   },
-  "quarterBitts": [
-   -21.6
-  ],
   "bitts": [
-   22.6
+   22.4
+  ],
+  "quarterBitts": [
+   -22.3
   ],
   "name": {
    "text": "WAREATEA",
-   "at": 26.6,
-   "height": -0.9
+   "at": 26.4,
+   "height": -0.95
   },
   "colours": {
-   "deckhouse": "#d8cfb8",
-   "funnel": "#c9a76a",
-   "funnelTop": 0.18,
-   "masts": "#b8955f",
-   "canvas": "#cfc6b0"
+   "deckhouse": "#e9e5da",
+   "funnel": "#eeece4",
+   "funnelTop": 0.22,
+   "masts": "#3b3128",
+   "canvas": "#d4ccb8",
+   "weathering": 0.3
+  },
+  "anchors": {
+   "at": 28.6,
+   "below": 1.3
   }
  }
 }
