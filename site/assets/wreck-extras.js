@@ -926,7 +926,11 @@ function makeGhost(g, renderer) {
             const crown = new THREE.BoxGeometry(0.9, 0.22, 0.2).translate(0, -1.5, 0);
             const flukeL = new THREE.BoxGeometry(0.16, 0.75, 0.32).rotateZ(0.35).translate(-0.34, -1.2, 0);
             const flukeR = new THREE.BoxGeometry(0.16, 0.75, 0.32).rotateZ(-0.35).translate(0.34, -1.2, 0);
-            for (const geo of [shank, crown, flukeL, flukeR]) addMesh(geo.rotateY(ang).translate(x - 0.15, y + 0.05, z + side * 0.12), mats.blackSteel);
+            const parts = [shank, crown, flukeL, flukeR];
+            // A stocked (Admiralty pattern) anchor has its stock across the
+            // head of the shank, at right angles to the arms.
+            if (a.stocked) parts.push(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8).rotateX(Math.PI / 2).translate(0, -0.08, 0));
+            for (const geo of parts) addMesh(geo.rotateY(ang).translate(x - 0.15, y + 0.05, z + side * 0.12), mats.blackSteel);
         }
     }
     // Cargo hatches: coamings with tarpaulins battened down over the covers.

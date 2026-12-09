@@ -31,11 +31,11 @@
   "bow": 30.05,
   "beam": 7.96,
   "depth": 3.47,
-  "note": "A representation of her in the Holyman years (1904 to 1945), when she worked Bass Strait. The hull is sized from her registered dimensions (170 x 26.1 x 11.4 ft) and placed on the scan by her boiler. The layout follows her 1882 builder's plans for the hull and machinery, and photographs of her in Holyman service (Allan C. Green, State Library Victoria; Old Ship Picture Galleries; State Library of Tasmania) for the deckhouses, wheelhouse, boats, derricks and colours: black hull, white upperworks, and a white funnel with a black top. Positions taken from the photographs are approximate.",
-  "photoSource": "Photographs: Allan C. Green, State Library Victoria; Old Ship Picture Galleries; State Library of Tasmania. Plans: Lloyd's Register Foundation Heritage & Education Centre",
+  "note": "A representation of her in the Holyman years (1904 to 1945), when she worked Bass Strait. The hull is sized from her registered dimensions (170 x 26.1 x 11.4 ft) and placed on the scan by her boiler. Her hull, machinery and raised quarterdeck (3 ft 8 in above the main deck) follow her 1882 builder's plans and midship section; the deckhouses, wheelhouse, boats, derricks and colours follow photographs of her in Holyman service: black hull, white upperworks, and a white funnel with a black top. Positions taken from the photographs are approximate.",
+  "photoSource": "Photographs: Allan C. Green, State Library Victoria; Australian National Maritime Museum; Libraries Tasmania; Old Ship Picture Galleries. Plans and surveys: Lloyd's Register Foundation Heritage & Education Centre. Research material compiled by Puspendu Ghosh.",
   "hull": {
    "deckAtSide": 3.47,
-   "bulwark": 1.0,
+   "bulwark": 1.12,
    "sheerBow": 1.0,
    "sheerStern": 0.35,
    "counter": 2.47,
@@ -49,7 +49,7 @@
     {
      "from": -24.0,
      "to": 8.5,
-     "height": 2.0
+     "height": 1.12
     },
     {
      "from": 21.3,
@@ -301,7 +301,8 @@
   },
   "anchors": {
    "at": 28.6,
-   "below": 1.3
+   "below": 1.3,
+   "stocked": true
   }
  }
 }
