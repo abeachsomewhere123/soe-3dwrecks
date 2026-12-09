@@ -59,4 +59,4 @@ The finished file is H.264, high profile, about 12 Mbit/s, with a silent AAC tra
 
 ## Then and now reel
 
-`reel/thennow-reel.cjs` makes a portrait reel from the `/then-now/` page: the divider sweeping between the reconstruction and the scan while the camera orbits, with a title and an end card. Usage is at the top of the file. 500 frames (20 s at 25 fps) take about 15 minutes with two renderers running.
+`reel/thennow-reel.cjs` makes a portrait reel from the `/then-now/` page: the divider sweeping between the reconstruction and the scan while the camera orbits, with a title and an end card. Usage is at the top of the file; `WRECK=euro` (20 s) or `WRECK=wareatea` (45 s) picks the reel, and each has its own plan, title, captions and end card in `REELS`. The Euro's 500 frames take about 15 minutes with two renderers running; the Wareatea's 1,125 frames at `DSF=2` took about 15 minutes with three.
