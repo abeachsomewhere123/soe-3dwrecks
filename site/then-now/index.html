@@ -236,25 +236,6 @@
         import { addVrExit } from '/assets/vr-exit.js';
 
         const statusEl = document.getElementById('status');
-
-        // ?debug=1 shows a log on screen: each loading step, errors and lost
-        // graphics contexts, for checking a phone without developer tools.
-        const debug = new URLSearchParams(location.search).has('debug');
-        const log = (() => {
-            if (!debug) return () => {};
-            const box = document.createElement('pre');
-            box.style.cssText = 'position:fixed;left:6px;right:6px;top:70px;max-height:45vh;overflow:auto;z-index:99;margin:0;padding:8px;'
-                + 'background:rgba(0,0,0,0.78);color:#9ef;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;border-radius:8px;pointer-events:auto';
-            document.body.append(box);
-            const t0 = performance.now();
-            const add = (msg) => { box.textContent += `${((performance.now() - t0) / 1000).toFixed(1)}s ${msg}\n`; box.scrollTop = box.scrollHeight; };
-            addEventListener('error', (e) => add(`ERROR ${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
-            addEventListener('unhandledrejection', (e) => add(`REJECTED ${e.reason?.message || e.reason}`));
-            const ce = console.error.bind(console);
-            console.error = (...a) => { add('console.error ' + a.map((x) => x?.stack || x?.message || String(x)).join(' ').slice(0, 400)); ce(...a); };
-            add(`screen ${screen.width}x${screen.height} dpr ${devicePixelRatio} ${navigator.userAgent.slice(0, 120)}`);
-            return add;
-        })();
         const showStatus = (heading, detail) => {
             statusEl.innerHTML = '';
             const h = document.createElement('h1'); h.textContent = heading; statusEl.append(h);
@@ -293,15 +274,6 @@
                 return;
             }
 
-            // Phones get the lighter AR copy of the scan where there is one:
-            // a fraction of the download and of the graphics memory, which a
-            // phone otherwise runs out of with the reconstruction added.
-            const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
-            if (phone && models[key].arUrl) {
-                models[key] = { ...models[key], url: models[key].arUrl, sizeMb: models[key].arSizeMb ?? models[key].sizeMb };
-            }
-            log(`model ${key} ${phone ? '(phone: light copy)' : ''} ${models[key].sizeMb} MB`);
-
             const one = { [key]: models[key] };
             addVrStarts(one);   // start VR beside the wreck, not inside it
             const viewer = new ModelViewer(document.getElementById('viewer'), {
@@ -336,22 +308,6 @@
             setUpVr(viewer, extras);
             statusEl.hidden = true;
             setTimeout(() => viewer.loadModel(key), 100);
-            if (debug) {
-                const below = viewer.belowViewer, gl = below.renderer.getContext();
-                const ext = gl.getExtension('WEBGL_debug_renderer_info');
-                log(`GL ${gl instanceof WebGL2RenderingContext ? 'webgl2' : 'webgl1'} maxTex ${gl.getParameter(gl.MAX_TEXTURE_SIZE)} units ${gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)} ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''}`);
-                below.renderer.domElement.addEventListener('webglcontextlost', () => log('GRAPHICS CONTEXT LOST'));
-                below.renderer.domElement.addEventListener('webglcontextrestored', () => log('graphics context restored'));
-                viewer.on('modelLoaded', () => log('model loaded'));
-                let seenGhost = false, seenSea = false;
-                const watch = setInterval(() => {
-                    const sc = below.sceneManager.scene;
-                    if (!seenSea && sc.background?.isTexture) { seenSea = true; log('underwater backdrop set'); }
-                    if (!seenGhost && extras.state?.ghost) { seenGhost = true; log(`reconstruction built, ${below.renderer.info.memory.textures} textures, ${below.renderer.info.memory.geometries} geometries`); }
-                    if (seenGhost && seenSea) clearInterval(watch);
-                }, 250);
-                setTimeout(() => { if (!seenGhost) log('no reconstruction after 90 s'); if (!seenSea) log('no underwater backdrop after 90 s'); }, 90000);
-            }
         }
 
         // No dive mode (the dive system stays for its lighting).
