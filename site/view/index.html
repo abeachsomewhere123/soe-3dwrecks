@@ -13,12 +13,12 @@
     {
         "imports": {
             "three": "/vendor/three/0.179.1/three.module.js",
-            "belowjs": "/vendor/belowjs/1.8.0-dev.0983acf/belowjs.js"
+            "belowjs": "/vendor/belowjs/1.9.1-soe.1/belowjs.js"
         }
     }
     </script>
     <!-- three.js and BelowJS are served from /vendor/ (BelowJS built from abeachsomewhere123/belowjs 0983acf). -->
-    <link rel="stylesheet" href="/vendor/belowjs/1.8.0-dev.0983acf/belowjs.css">
+    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.1/belowjs.css">
     <link rel="stylesheet" href="/assets/viewer.css">
     <link rel="stylesheet" href="/assets/wreck-extras.css?v=cac290bd">
 
@@ -165,6 +165,8 @@
                 enableVRComfortGlyph: true,
                 enableFullscreen: true,
                 enableScreenshot: true,
+                // The scans are already at true scale: don't let a measurement rescale them.
+                enableMeasurementScaleCalibration: false,
                 autoLoadFirst: false,
                 viewerConfig: {
                     scene: { background: '#001122' }
