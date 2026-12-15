@@ -97,10 +97,13 @@ export default {
     // reusing a cached copy. Plain /f/<file> links still work.
     // AR copies (lighter files for tabletop AR) are served the same way from
     // /ar/, out of the optional AR_MODELS bucket.
+    // Dev-only models (the dev Worker's optional DEV_MODELS bucket) are served
+    // from /dev/: models at the bucket's top level, AR copies under ar/.
     const arPath = env.AR_MODELS && url.pathname.startsWith('/ar/');
-    if (SERVE_FILES_FROM_WORKER && (url.pathname.startsWith('/f/') || arPath)) {
-      const bucket = arPath ? env.AR_MODELS : env.MODELS;
-      const rest = url.pathname.slice(arPath ? 4 : 3);
+    const devPath = env.DEV_MODELS && url.pathname.startsWith('/dev/');
+    if (SERVE_FILES_FROM_WORKER && (url.pathname.startsWith('/f/') || arPath || devPath)) {
+      const bucket = devPath ? env.DEV_MODELS : arPath ? env.AR_MODELS : env.MODELS;
+      const rest = url.pathname.slice(devPath ? 5 : arPath ? 4 : 3);
       const versioned = rest.match(/^v\/[^/]+\/(.+)$/);
       const key = decodeURIComponent(versioned ? versioned[1] : rest);
       let obj;
@@ -143,12 +146,14 @@ export default {
       ? `${url.origin}/f`
       : (env.PUBLIC_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
 
-    let files, meta, arFiles;
+    let files, meta, arFiles, devFiles, devMeta;
     try {
-      [files, meta, arFiles] = await Promise.all([
+      [files, meta, arFiles, devFiles, devMeta] = await Promise.all([
         listGlbFiles(env.MODELS),
         loadMetadata(env.MODELS),
-        env.AR_MODELS ? listGlbFiles(env.AR_MODELS) : []
+        env.AR_MODELS ? listGlbFiles(env.AR_MODELS) : [],
+        env.DEV_MODELS ? listGlbFiles(env.DEV_MODELS) : [],
+        env.DEV_MODELS ? loadMetadata(env.DEV_MODELS) : {}
       ]);
     } catch (err) {
       return new Response(JSON.stringify({ error: 'Could not read the bucket: ' + err.message }), {
@@ -160,19 +165,30 @@ export default {
     // An AR copy has the same file name as its model ("Euro.glb" in both buckets).
     const arByKey = new Map(arFiles.map((obj) => [obj.key, obj]));
 
-    const entries = files.map((obj) => {
+    // Dev-only models: top-level .glb files in DEV_MODELS, with their AR
+    // copies under ar/ and their details in that bucket's own metadata.json.
+    const devByKey = new Map(devFiles.map((obj) => [obj.key, obj]));
+    const sources = [
+      ...files.map((obj) => ({ obj, meta, ar: arByKey.get(obj.key), dev: false })),
+      ...(SERVE_FILES_FROM_WORKER ? devFiles : [])
+        .filter((obj) => !obj.key.includes('/'))
+        .map((obj) => ({ obj, meta: devMeta, ar: devByKey.get('ar/' + obj.key), dev: true }))
+    ];
+
+    const entries = sources.map(({ obj, meta, ar, dev }) => {
       const filename = obj.key.split('/').pop();
       const displayBase = filename.replace(/\.glb$/i, '');
       const m = meta[obj.key] || meta[filename] || meta[displayBase] || {};
-      const ar = arByKey.get(obj.key);
+      const fileBase = dev ? `${url.origin}/dev` : base;
+      const arBase = dev ? `${url.origin}/dev` : `${url.origin}/ar`;
       return {
         arUrl: ar && SERVE_FILES_FROM_WORKER
-          ? `${url.origin}/ar/v/${encodeURIComponent(ar.etag.slice(0, 12))}/${encodePath(ar.key)}`
+          ? `${arBase}/v/${encodeURIComponent(ar.etag.slice(0, 12))}/${encodePath(ar.key)}`
           : null,
         arSizeMb: ar ? Math.round((ar.size / (1024 * 1024)) * 10) / 10 : null,
         slugBase: displayBase,
         url: SERVE_FILES_FROM_WORKER
-          ? `${base}/v/${encodeURIComponent(obj.etag.slice(0, 12))}/${encodePath(obj.key)}`
+          ? `${fileBase}/v/${encodeURIComponent(obj.etag.slice(0, 12))}/${encodePath(obj.key)}`
           : `${base}/${encodePath(obj.key)}`,
         name: m.name || displayBase,
         credit: m.credit || '',

@@ -97,7 +97,13 @@
         //
         // Fallback if the custom domain ever stops working:
         // https://shipwreck-models.abeachsomewhere.workers.dev
-        const MODELS_API = 'https://models.southernoceanexploration.com';
+        // Off the live site (the dev site and local testing) the list comes from
+        // the dev Worker, which adds the dev-only models (soeglb-dev bucket) and
+        // lighter AR copies. See worker/wrangler.toml.
+        const LIVE_HOST = '3dwrecks.southernoceanexploration.com';
+        const MODELS_API = location.hostname === LIVE_HOST
+            ? 'https://models.southernoceanexploration.com'
+            : 'https://shipwreck-models-dev.abeachsomewhere.workers.dev';
         // ────────────────────────────────────────────────────────────────
 
         import { ModelViewer } from 'belowjs';

@@ -224,7 +224,13 @@
         // a slider, the reconstruction on the other, rendered from the same
         // camera so the two halves line up. Drag anywhere else to spin it.
         // /then-now/?model=euro
-        const MODELS_API = 'https://models.southernoceanexploration.com';
+        // Off the live site (the dev site and local testing) the list comes from
+        // the dev Worker, which adds the dev-only models (soeglb-dev bucket) and
+        // lighter AR copies. See worker/wrangler.toml.
+        const LIVE_HOST = '3dwrecks.southernoceanexploration.com';
+        const MODELS_API = location.hostname === LIVE_HOST
+            ? 'https://models.southernoceanexploration.com'
+            : 'https://shipwreck-models-dev.abeachsomewhere.workers.dev';
 
         import * as THREE from 'three';
         import { ModelViewer } from 'belowjs';

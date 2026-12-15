@@ -45,3 +45,10 @@ bucket_name = "soeglb"
 [[env.dev.r2_buckets]]
 binding = "AR_MODELS"
 bucket_name = "soeglb-ar"
+
+# Dev-only models: listed and served by the dev Worker only, so they show on
+# the dev site and never on the live one (models at the top level, AR copies
+# under ar/, details in the bucket's own metadata.json).
+[[env.dev.r2_buckets]]
+binding = "DEV_MODELS"
+bucket_name = "soeglb-dev"

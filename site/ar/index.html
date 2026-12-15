@@ -92,8 +92,8 @@
         // https://shipwreck-models.abeachsomewhere.workers.dev
         //
         // Off the live site (the dev site and local testing) the list comes
-        // from the dev Worker, which adds lighter AR copies of the models
-        // (arUrl, from the soeglb-ar bucket). See worker/wrangler.toml.
+        // from the dev Worker, which adds the dev-only models (soeglb-dev bucket)
+        // and lighter AR copies (arUrl). See worker/wrangler.toml.
         const LIVE_HOST = '3dwrecks.southernoceanexploration.com';
         const MODELS_API = location.hostname === LIVE_HOST
             ? 'https://models.southernoceanexploration.com'
