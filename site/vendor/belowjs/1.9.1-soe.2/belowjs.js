@@ -1,5 +1,5 @@
 import * as g from "three";
-import { Controls as Zn, Vector3 as T, MOUSE as We, TOUCH as je, Quaternion as Ze, Spherical as Ks, Vector2 as k, Ray as rs, Plane as Or, MathUtils as et, TrianglesDrawMode as $n, TriangleFanDrawMode as Ys, TriangleStripDrawMode as Hr, Loader as hi, LoaderUtils as mt, FileLoader as Te, MeshPhysicalMaterial as Ae, Color as ye, LinearSRGBColorSpace as ae, SRGBColorSpace as Ce, SpotLight as eo, PointLight as to, DirectionalLight as so, Matrix4 as U, InstancedMesh as di, InstancedBufferAttribute as io, Object3D as ns, TextureLoader as ro, ImageBitmapLoader as no, BufferAttribute as re, InterleavedBuffer as oo, InterleavedBufferAttribute as De, LinearMipmapLinearFilter as os, NearestMipmapLinearFilter as ao, LinearMipmapNearestFilter as lo, NearestMipmapNearestFilter as co, LinearFilter as Fe, NearestFilter as qr, RepeatWrapping as Ws, MirroredRepeatWrapping as ho, ClampToEdgeWrapping as Ao, PointsMaterial as zr, Material as Cs, LineBasicMaterial as uo, MeshStandardMaterial as Ai, DoubleSide as po, MeshBasicMaterial as Le, PropertyBinding as fo, BufferGeometry as as, SkinnedMesh as go, Mesh as ls, LineSegments as mo, Line as bo, LineLoop as Co, Points as jr, Group as Je, PerspectiveCamera as yo, OrthographicCamera as Kr, Skeleton as Eo, AnimationClip as wo, Bone as Io, InterpolateDiscrete as So, InterpolateLinear as Yr, Texture as Si, VectorKeyframeTrack as vi, NumberKeyframeTrack as Bi, QuaternionKeyframeTrack as Mi, ColorManagement as Js, FrontSide as vo, Interpolant as Bo, Box3 as tt, Sphere as It, CompressedCubeTexture as Mo, CompressedArrayTexture as xo, CompressedTexture as Wr, NoColorSpace as xi, RGBA_BPTC_Format as Xs, RGBA_S3TC_DXT5_Format as Zs, RGBA_S3TC_DXT3_Format as Ti, RGB_S3TC_DXT1_Format as Qi, RGBA_S3TC_DXT1_Format as $s, RGBA_ASTC_6x6_Format as Ri, RGBA_ASTC_4x4_Format as jt, RGBA_ETC2_EAC_Format as Jr, RGB_ETC2_Format as Xr, RedFormat as ut, RGFormat as pt, RGBAFormat as Ke, UnsignedByteType as oe, HalfFloatType as Ye, FloatType as bt, DataTexture as Zr, Data3DTexture as To, RGB_PVRTC_4BPPV1_Format as Qo, RGB_ETC1_Format as Ro, RGBA_PVRTC_4BPPV1_Format as Do, RGB_BPTC_UNSIGNED_Format as Lo, Euler as Po, TextureUtils as Fo, LoadingManager as ko, EventDispatcher as Tt, Frustum as _o, DefaultLoadingManager as cs, Matrix3 as $r, Float32BufferAttribute as Xt, WebGLRenderer as Uo, WebGLRenderTarget as Di, ShaderMaterial as en, OneFactor as Vo, ZeroFactor as No, CustomBlending as Go, Box2 as Oo, Matrix2 as Ho, Vector4 as st, SphereGeometry as tn, BoxGeometry as qo, DynamicDrawUsage as zo, InstancedBufferGeometry as jo, InstancedInterleavedBuffer as ei, WireframeGeometry as Ko, ShaderLib as Kt, UniformsUtils as sn, UniformsLib as Yt, Line3 as Yo } from "three";
+import { Controls as Zn, Vector3 as T, MOUSE as We, TOUCH as je, Quaternion as Ze, Spherical as Ks, Vector2 as k, Ray as rs, Plane as Or, MathUtils as et, TrianglesDrawMode as $n, TriangleFanDrawMode as Ys, TriangleStripDrawMode as Hr, Loader as hi, LoaderUtils as mt, FileLoader as Te, MeshPhysicalMaterial as Ae, Color as ye, LinearSRGBColorSpace as ae, SRGBColorSpace as Ce, SpotLight as eo, PointLight as to, DirectionalLight as so, Matrix4 as U, InstancedMesh as di, InstancedBufferAttribute as io, Object3D as ns, TextureLoader as ro, ImageBitmapLoader as no, BufferAttribute as re, InterleavedBuffer as oo, InterleavedBufferAttribute as De, LinearMipmapLinearFilter as os, NearestMipmapLinearFilter as ao, LinearMipmapNearestFilter as lo, NearestMipmapNearestFilter as co, LinearFilter as Pe, NearestFilter as qr, RepeatWrapping as Ws, MirroredRepeatWrapping as ho, ClampToEdgeWrapping as Ao, PointsMaterial as zr, Material as Cs, LineBasicMaterial as uo, MeshStandardMaterial as Ai, DoubleSide as po, MeshBasicMaterial as Le, PropertyBinding as fo, BufferGeometry as as, SkinnedMesh as go, Mesh as ls, LineSegments as mo, Line as bo, LineLoop as Co, Points as jr, Group as Je, PerspectiveCamera as yo, OrthographicCamera as Kr, Skeleton as Eo, AnimationClip as wo, Bone as Io, InterpolateDiscrete as So, InterpolateLinear as Yr, Texture as Si, VectorKeyframeTrack as vi, NumberKeyframeTrack as Bi, QuaternionKeyframeTrack as Mi, ColorManagement as Js, FrontSide as vo, Interpolant as Bo, Box3 as tt, Sphere as It, CompressedCubeTexture as Mo, CompressedArrayTexture as xo, CompressedTexture as Wr, NoColorSpace as xi, RGBA_BPTC_Format as Xs, RGBA_S3TC_DXT5_Format as Zs, RGBA_S3TC_DXT3_Format as Ti, RGB_S3TC_DXT1_Format as Qi, RGBA_S3TC_DXT1_Format as $s, RGBA_ASTC_6x6_Format as Ri, RGBA_ASTC_4x4_Format as jt, RGBA_ETC2_EAC_Format as Jr, RGB_ETC2_Format as Xr, RedFormat as ut, RGFormat as pt, RGBAFormat as Ke, UnsignedByteType as oe, HalfFloatType as Ye, FloatType as bt, DataTexture as Zr, Data3DTexture as To, RGB_PVRTC_4BPPV1_Format as Qo, RGB_ETC1_Format as Ro, RGBA_PVRTC_4BPPV1_Format as Do, RGB_BPTC_UNSIGNED_Format as Lo, Euler as Fo, TextureUtils as Po, LoadingManager as ko, EventDispatcher as Tt, Frustum as _o, DefaultLoadingManager as cs, Matrix3 as $r, Float32BufferAttribute as Xt, WebGLRenderer as Uo, WebGLRenderTarget as Di, ShaderMaterial as en, OneFactor as Vo, ZeroFactor as No, CustomBlending as Go, Box2 as Oo, Matrix2 as Ho, Vector4 as st, SphereGeometry as tn, BoxGeometry as qo, DynamicDrawUsage as zo, InstancedBufferGeometry as jo, InstancedInterleavedBuffer as ei, WireframeGeometry as Ko, ShaderLib as Kt, UniformsUtils as sn, UniformsLib as Yt, Line3 as Yo } from "three";
 class St {
   /**
    * Creates a new EventSystem instance
@@ -164,7 +164,7 @@ class Wo {
     this.scene.clear();
   }
 }
-const Li = { type: "change" }, ui = { type: "start" }, rn = { type: "end" }, Qt = new rs(), Pi = new Or(), Jo = Math.cos(70 * et.DEG2RAD), G = new T(), X = 2 * Math.PI, _ = {
+const Li = { type: "change" }, ui = { type: "start" }, rn = { type: "end" }, Qt = new rs(), Fi = new Or(), Jo = Math.cos(70 * et.DEG2RAD), G = new T(), X = 2 * Math.PI, _ = {
   NONE: -1,
   ROTATE: 0,
   DOLLY: 1,
@@ -273,7 +273,7 @@ class Xo extends Zn {
         c.unproject(this.object), this.object.position.sub(c).add(o), this.object.updateMatrixWorld(), n = G.length();
       } else
         console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-      n !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(n).add(this.object.position) : (Qt.origin.copy(this.object.position), Qt.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(Qt.direction)) < Jo ? this.object.lookAt(this.target) : (Pi.setFromNormalAndCoplanarPoint(this.object.up, this.target), Qt.intersectPlane(Pi, this.target))));
+      n !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(n).add(this.object.position) : (Qt.origin.copy(this.object.position), Qt.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(Qt.direction)) < Jo ? this.object.lookAt(this.target) : (Fi.setFromNormalAndCoplanarPoint(this.object.up, this.target), Qt.intersectPlane(Fi, this.target))));
     } else if (this.object.isOrthographicCamera) {
       const n = this.object.zoom;
       this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), n !== this.object.zoom && (this.object.updateProjectionMatrix(), r = !0);
@@ -828,7 +828,7 @@ function da(a) {
   const t = a.getIndex();
   return e += t ? t.count * t.itemSize * t.array.BYTES_PER_ELEMENT : 0, e;
 }
-function Fi(a, e) {
+function Pi(a, e) {
   if (e === $n)
     return console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles."), a;
   if (e === Ys || e === Hr) {
@@ -1038,7 +1038,7 @@ class Ve extends hi {
             n[h] = new La();
             break;
           case L.KHR_MESH_QUANTIZATION:
-            n[h] = new Pa();
+            n[h] = new Fa();
             break;
           default:
             A.indexOf(h) >= 0 && o[h] === void 0 && console.warn('THREE.GLTFLoader: Unknown extension "' + h + '".');
@@ -1536,7 +1536,7 @@ class La {
     return (t.texCoord === void 0 || t.texCoord === e.channel) && t.offset === void 0 && t.rotation === void 0 && t.scale === void 0 || (e = e.clone(), t.texCoord !== void 0 && (e.channel = t.texCoord), t.offset !== void 0 && e.offset.fromArray(t.offset), t.rotation !== void 0 && (e.rotation = t.rotation), t.scale !== void 0 && e.repeat.fromArray(t.scale), e.needsUpdate = !0), e;
   }
 }
-class Pa {
+class Fa {
   constructor() {
     this.name = L.KHR_MESH_QUANTIZATION;
   }
@@ -1560,11 +1560,11 @@ class on extends Bo {
     return r;
   }
 }
-const Fa = new Ze();
+const Pa = new Ze();
 class ka extends on {
   interpolate_(e, t, s, i) {
     const r = super.interpolate_(e, t, s, i);
-    return Fa.fromArray(r).normalize().toArray(r), r;
+    return Pa.fromArray(r).normalize().toArray(r), r;
   }
 }
 const ie = {
@@ -1584,7 +1584,7 @@ const ie = {
   5126: Float32Array
 }, _i = {
   9728: qr,
-  9729: Fe,
+  9729: Pe,
   9984: co,
   9985: lo,
   9986: ao,
@@ -2023,7 +2023,7 @@ class qa {
     const c = this.loadImageSource(t, s).then(function(d) {
       d.flipY = !1, d.name = n.name || o.name || "", d.name === "" && typeof o.uri == "string" && o.uri.startsWith("data:image/") === !1 && (d.name = o.uri);
       const A = (r.samplers || {})[n.sampler] || {};
-      return d.magFilter = _i[A.magFilter] || Fe, d.minFilter = _i[A.minFilter] || os, d.wrapS = Ui[A.wrapS] || Ws, d.wrapT = Ui[A.wrapT] || Ws, d.generateMipmaps = !d.isCompressedTexture && d.minFilter !== qr && d.minFilter !== Fe, i.associations.set(d, { textures: e }), d;
+      return d.magFilter = _i[A.magFilter] || Pe, d.minFilter = _i[A.minFilter] || os, d.wrapS = Ui[A.wrapS] || Ws, d.wrapT = Ui[A.wrapT] || Ws, d.generateMipmaps = !d.isCompressedTexture && d.minFilter !== qr && d.minFilter !== Pe, i.associations.set(d, { textures: e }), d;
     }).catch(function() {
       return null;
     });
@@ -2216,7 +2216,7 @@ class qa {
         let C;
         const y = c[u];
         if (m.mode === ie.TRIANGLES || m.mode === ie.TRIANGLE_STRIP || m.mode === ie.TRIANGLE_FAN || m.mode === void 0)
-          C = r.isSkinnedMesh === !0 ? new go(f, y) : new ls(f, y), C.isSkinnedMesh === !0 && C.normalizeSkinWeights(), m.mode === ie.TRIANGLE_STRIP ? C.geometry = Fi(C.geometry, Hr) : m.mode === ie.TRIANGLE_FAN && (C.geometry = Fi(C.geometry, Ys));
+          C = r.isSkinnedMesh === !0 ? new go(f, y) : new ls(f, y), C.isSkinnedMesh === !0 && C.normalizeSkinWeights(), m.mode === ie.TRIANGLE_STRIP ? C.geometry = Pi(C.geometry, Hr) : m.mode === ie.TRIANGLE_FAN && (C.geometry = Pi(C.geometry, Ys));
         else if (m.mode === ie.LINES)
           C = new mo(f, y);
         else if (m.mode === ie.LINE_STRIP)
@@ -2935,27 +2935,27 @@ function ul(a) {
   const r = i._nextUint32();
   t.supercompressionScheme = i._nextUint32();
   const n = i._nextUint32(), o = i._nextUint32(), l = i._nextUint32(), c = i._nextUint32(), d = i._nextUint64(), h = i._nextUint64(), A = new nt(a, Y.length + s, 3 * r * 8, !0);
-  for (let P = 0; P < r; P++) t.levels.push({ levelData: new Uint8Array(a.buffer, a.byteOffset + A._nextUint64(), A._nextUint64()), uncompressedByteLength: A._nextUint64() });
+  for (let F = 0; F < r; F++) t.levels.push({ levelData: new Uint8Array(a.buffer, a.byteOffset + A._nextUint64(), A._nextUint64()), uncompressedByteLength: A._nextUint64() });
   const u = new nt(a, n, o, !0), p = { vendorId: u._skip(4)._nextUint16(), descriptorType: u._nextUint16(), versionNumber: u._nextUint16(), descriptorBlockSize: u._nextUint16(), colorModel: u._nextUint8(), colorPrimaries: u._nextUint8(), transferFunction: u._nextUint8(), flags: u._nextUint8(), texelBlockDimension: [u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8()], bytesPlane: [u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8()], samples: [] }, f = (p.descriptorBlockSize / 4 - 6) / 4;
-  for (let P = 0; P < f; P++) {
+  for (let F = 0; F < f; F++) {
     const O = { bitOffset: u._nextUint16(), bitLength: u._nextUint8(), channelType: u._nextUint8(), samplePosition: [u._nextUint8(), u._nextUint8(), u._nextUint8(), u._nextUint8()], sampleLower: -1 / 0, sampleUpper: 1 / 0 };
-    64 & O.channelType ? (O.sampleLower = u._nextInt32(), O.sampleUpper = u._nextInt32()) : (O.sampleLower = u._nextUint32(), O.sampleUpper = u._nextUint32()), p.samples[P] = O;
+    64 & O.channelType ? (O.sampleLower = u._nextInt32(), O.sampleUpper = u._nextInt32()) : (O.sampleLower = u._nextUint32(), O.sampleUpper = u._nextUint32()), p.samples[F] = O;
   }
   t.dataFormatDescriptor.length = 0, t.dataFormatDescriptor.push(p);
   const m = new nt(a, l, c, !0);
   for (; m._offset < c; ) {
-    const P = m._nextUint32(), O = m._scan(P), Ee = Oi(O);
-    if (t.keyValue[Ee] = m._nextUint8Array(P - O.byteLength - 1), Ee.match(/^ktx/i)) {
+    const F = m._nextUint32(), O = m._scan(F), Ee = Oi(O);
+    if (t.keyValue[Ee] = m._nextUint8Array(F - O.byteLength - 1), Ee.match(/^ktx/i)) {
       const it = Oi(t.keyValue[Ee]);
       t.keyValue[Ee] = it.substring(0, it.lastIndexOf("\0"));
     }
-    m._skip(P % 4 ? 4 - P % 4 : 0);
+    m._skip(F % 4 ? 4 - F % 4 : 0);
   }
   if (h <= 0) return t;
   const C = new nt(a, d, h, !0), y = C._nextUint16(), E = C._nextUint16(), b = C._nextUint32(), w = C._nextUint32(), I = C._nextUint32(), S = C._nextUint32(), v = [];
-  for (let P = 0; P < r; P++) v.push({ imageFlags: C._nextUint32(), rgbSliceByteOffset: C._nextUint32(), rgbSliceByteLength: C._nextUint32(), alphaSliceByteOffset: C._nextUint32(), alphaSliceByteLength: C._nextUint32() });
-  const B = d + C._offset, M = B + b, x = M + w, D = x + I, F = new Uint8Array(a.buffer, a.byteOffset + B, b), Q = new Uint8Array(a.buffer, a.byteOffset + M, w), K = new Uint8Array(a.buffer, a.byteOffset + x, I), V = new Uint8Array(a.buffer, a.byteOffset + D, S);
-  return t.globalData = { endpointCount: y, selectorCount: E, imageDescs: v, endpointsData: F, selectorsData: Q, tablesData: K, extendedData: V }, t;
+  for (let F = 0; F < r; F++) v.push({ imageFlags: C._nextUint32(), rgbSliceByteOffset: C._nextUint32(), rgbSliceByteLength: C._nextUint32(), alphaSliceByteOffset: C._nextUint32(), alphaSliceByteLength: C._nextUint32() });
+  const B = d + C._offset, M = B + b, x = M + w, D = x + I, P = new Uint8Array(a.buffer, a.byteOffset + B, b), Q = new Uint8Array(a.buffer, a.byteOffset + M, w), K = new Uint8Array(a.buffer, a.byteOffset + x, I), V = new Uint8Array(a.buffer, a.byteOffset + D, S);
+  return t.globalData = { endpointCount: y, selectorCount: E, imageDescs: v, endpointsData: P, selectorsData: Q, tablesData: K, extendedData: V }, t;
 }
 let vs, ge, ii;
 const Bs = { env: { emscripten_notify_memory_growth: function(a) {
@@ -3128,7 +3128,7 @@ class te extends hi {
       const A = r[0].mipmaps;
       h = t.layerCount > 1 ? new xo(A, n, o, t.layerCount, l, c) : new Wr(A, n, o, l, c);
     }
-    return h.minFilter = r[0].mipmaps.length === 1 ? Fe : os, h.magFilter = Fe, h.generateMipmaps = !1, h.needsUpdate = !0, h.colorSpace = Sn(t), h.premultiplyAlpha = !!(d & Wa), h;
+    return h.minFilter = r[0].mipmaps.length === 1 ? Pe : os, h.magFilter = Pe, h.generateMipmaps = !1, h.needsUpdate = !0, h.colorSpace = Sn(t), h.premultiplyAlpha = !!(d & Wa), h;
   }
   /**
    * @private
@@ -3245,11 +3245,11 @@ te.BasisWorker = function() {
       throw m(), new Error("THREE.KTX2Loader:	Invalid texture");
     if (!f.startTranscoding())
       throw m(), new Error("THREE.KTX2Loader: .startTranscoding failed");
-    const D = [], F = [];
+    const D = [], P = [];
     for (let Q = 0; Q < I; Q++) {
       const K = [];
       for (let V = 0; V < w; V++) {
-        const P = [];
+        const F = [];
         let O, Ee;
         for (let Ne = 0; Ne < b; Ne++) {
           const Ge = f.getImageLevelInfo(V, Ne, Q);
@@ -3258,14 +3258,14 @@ te.BasisWorker = function() {
           const Xn = f.transcodeImage(Oe, V, Ne, Q, B, 0, -1, -1);
           if (x === i.HalfFloatType && (Oe = new Uint16Array(Oe.buffer, Oe.byteOffset, Oe.byteLength / Uint16Array.BYTES_PER_ELEMENT)), !Xn)
             throw m(), new Error("THREE.KTX2Loader: .transcodeImage failed.");
-          P.push(Oe);
+          F.push(Oe);
         }
-        const it = u(P);
-        K.push({ data: it, width: O, height: Ee }), F.push(it.buffer);
+        const it = u(F);
+        K.push({ data: it, width: O, height: Ee }), P.push(it.buffer);
       }
       D.push({ mipmaps: K, width: y, height: E, format: M, type: x });
     }
-    return m(), { faces: D, buffers: F, width: y, height: E, hasAlpha: S, dfdFlags: v, format: M, type: x };
+    return m(), { faces: D, buffers: P, width: y, height: E, hasAlpha: S, dfdFlags: v, format: M, type: x };
   }
   const c = [
     {
@@ -3482,7 +3482,7 @@ async function bl(a) {
     i = a.pixelDepth === 0 ? new Zr(s[0].data, a.pixelWidth, a.pixelHeight) : new To(s[0].data, a.pixelWidth, a.pixelHeight, a.pixelDepth);
   else {
     if (a.pixelDepth > 0) throw new Error("THREE.KTX2Loader: Unsupported pixelDepth.");
-    i = new Wr(s, a.pixelWidth, a.pixelHeight), i.minFilter = s.length === 1 ? Fe : os, i.magFilter = Fe;
+    i = new Wr(s, a.pixelWidth, a.pixelHeight), i.minFilter = s.length === 1 ? Pe : os, i.magFilter = Pe;
   }
   return i.mipmaps = s, i.type = Rs[e], i.format = Qs[e], i.colorSpace = Sn(a), i.needsUpdate = !0, Promise.resolve(i);
 }
@@ -3624,9 +3624,9 @@ var Cl = function() {
   function l(C, y, E, b, w, I, S) {
     var v = C.exports.sbrk, B = b + 3 & -4, M = v(B * w), x = v(I.length), D = new Uint8Array(C.exports.memory.buffer);
     D.set(I, x);
-    var F = y(M, b, w, x, I.length);
-    if (F == 0 && S && S(M, B, w), E.set(D.subarray(M, M + b * w)), v(M - v(0)), F != 0)
-      throw new Error("Malformed buffer data: " + F);
+    var P = y(M, b, w, x, I.length);
+    if (P == 0 && S && S(M, B, w), E.set(D.subarray(M, M + b * w)), v(M - v(0)), P != 0)
+      throw new Error("Malformed buffer data: " + P);
   }
   var c = {
     NONE: "",
@@ -4260,8 +4260,8 @@ class Ql {
       i.sort((B, M) => {
         const x = n.has(B), D = n.has(M);
         if (x === D) {
-          const F = o.has(B), Q = o.has(M);
-          return F === Q ? -m(B, M) : F ? 1 : -1;
+          const P = o.has(B), Q = o.has(M);
+          return P === Q ? -m(B, M) : P ? 1 : -1;
         } else
           return x ? 1 : -1;
       });
@@ -4569,10 +4569,10 @@ function Qn(a, e) {
     }
   }
 }
-function Pl(a, e) {
+function Fl(a, e) {
   Mn(a, e), xn(a, e), Tn(a, e), Qn(a, e);
 }
-function Fl(a) {
+function Pl(a) {
   let e = null;
   return () => {
     e === null && (e = _e.requestAnimationFrame(() => {
@@ -4645,7 +4645,7 @@ let Vl = class {
       active: 0,
       visible: 0,
       tilesProcessed: 0
-    }, this.frameCount = 0, this._dispatchNeedsUpdateEvent = Fl(() => {
+    }, this.frameCount = 0, this._dispatchNeedsUpdateEvent = Pl(() => {
       this.dispatchEvent({ type: "needs-update" });
     }), this.errorTarget = 16, this.displayActiveTiles = !1, this.maxDepth = 1 / 0, this.loadSiblings = !0, this.loadAncestors = !0, this.maxTilesProcessed = 250;
   }
@@ -4764,7 +4764,7 @@ let Vl = class {
       this.dispatchEvent({ type: "update-before" }), this.dispatchEvent({ type: "update-after" });
       return;
     }
-    this.dispatchEvent({ type: "update-before" }), s.inFrustum = 0, s.used = 0, s.active = 0, s.visible = 0, s.tilesProcessed = 0, this.frameCount++, t.forEach((d) => e.markUnused(d)), t.clear(), this.prepareForTraversal(), Pl(i, this), this.removeUnusedPendingTiles();
+    this.dispatchEvent({ type: "update-before" }), s.inFrustum = 0, s.used = 0, s.active = 0, s.visible = 0, s.tilesProcessed = 0, this.frameCount++, t.forEach((d) => e.markUnused(d)), t.clear(), this.prepareForTraversal(), Fl(i, this), this.removeUnusedPendingTiles();
     const c = this.queuedTiles;
     c.sort(e.unloadPriorityCallback);
     for (let d = 0, h = c.length; d < h && !e.isFull(); d++)
@@ -5404,7 +5404,7 @@ function zl(a) {
 function jl(a) {
   return -a + Math.PI / 2;
 }
-const Ji = /* @__PURE__ */ new Ks(), ve = /* @__PURE__ */ new T(), W = /* @__PURE__ */ new T(), Ps = /* @__PURE__ */ new T(), se = /* @__PURE__ */ new U(), le = /* @__PURE__ */ new U(), Fs = /* @__PURE__ */ new It(), Z = /* @__PURE__ */ new Po(), Xi = /* @__PURE__ */ new T(), Zi = /* @__PURE__ */ new T(), $i = /* @__PURE__ */ new T(), ot = /* @__PURE__ */ new T(), Pt = /* @__PURE__ */ new rs(), Kl = 1e-12, Yl = 0.1, Wl = 0, er = 1, Ft = 2;
+const Ji = /* @__PURE__ */ new Ks(), ve = /* @__PURE__ */ new T(), W = /* @__PURE__ */ new T(), Fs = /* @__PURE__ */ new T(), se = /* @__PURE__ */ new U(), le = /* @__PURE__ */ new U(), Ps = /* @__PURE__ */ new It(), Z = /* @__PURE__ */ new Fo(), Xi = /* @__PURE__ */ new T(), Zi = /* @__PURE__ */ new T(), $i = /* @__PURE__ */ new T(), ot = /* @__PURE__ */ new T(), Ft = /* @__PURE__ */ new rs(), Kl = 1e-12, Yl = 0.1, Wl = 0, er = 1, Pt = 2;
 class Ln {
   constructor(e = 1, t = 1, s = 1) {
     this.name = "", this.radius = new T(e, t, s);
@@ -5417,7 +5417,7 @@ class Ln {
    * @returns {Vector3|null}
    */
   intersectRay(e, t) {
-    return se.makeScale(...this.radius).invert(), Fs.center.set(0, 0, 0), Fs.radius = 1, Pt.copy(e).applyMatrix4(se), Pt.intersectSphere(Fs, t) ? (se.makeScale(...this.radius), t.applyMatrix4(se), t) : null;
+    return se.makeScale(...this.radius).invert(), Ps.center.set(0, 0, 0), Ps.radius = 1, Ft.copy(e).applyMatrix4(se), Ft.intersectSphere(Ps, t) ? (se.makeScale(...this.radius), t.applyMatrix4(se), t) : null;
   }
   /**
    * Returns a Matrix4 representing the East-North-Up (ENU) frame at the given geographic
@@ -5461,8 +5461,8 @@ class Ln {
    * @param {Frames} [frame=OBJECT_FRAME]
    * @returns {Matrix4}
    */
-  getObjectFrame(e, t, s, i, r, n, o, l = Ft) {
-    return this.getEastNorthUpFrame(e, t, s, se), Z.set(r, n, -i, "ZXY"), o.makeRotationFromEuler(Z).premultiply(se), l === er ? (Z.set(Math.PI / 2, 0, 0, "XYZ"), le.makeRotationFromEuler(Z), o.multiply(le)) : l === Ft && (Z.set(-Math.PI / 2, 0, Math.PI, "XYZ"), le.makeRotationFromEuler(Z), o.multiply(le)), o;
+  getObjectFrame(e, t, s, i, r, n, o, l = Pt) {
+    return this.getEastNorthUpFrame(e, t, s, se), Z.set(r, n, -i, "ZXY"), o.makeRotationFromEuler(Z).premultiply(se), l === er ? (Z.set(Math.PI / 2, 0, 0, "XYZ"), le.makeRotationFromEuler(Z), o.multiply(le)) : l === Pt && (Z.set(-Math.PI / 2, 0, Math.PI, "XYZ"), le.makeRotationFromEuler(Z), o.multiply(le)), o;
   }
   /**
    * Extracts geographic position and orientation (lat, lon, height, azimuth, elevation, roll)
@@ -5473,8 +5473,8 @@ class Ln {
    * @param {Frames} [frame=OBJECT_FRAME]
    * @returns {{ lat: number, lon: number, height: number, azimuth: number, elevation: number, roll: number }}
    */
-  getCartographicFromObjectFrame(e, t, s = Ft) {
-    return s === er ? (Z.set(-Math.PI / 2, 0, 0, "XYZ"), le.makeRotationFromEuler(Z).premultiply(e)) : s === Ft ? (Z.set(-Math.PI / 2, 0, Math.PI, "XYZ"), le.makeRotationFromEuler(Z).premultiply(e)) : le.copy(e), ot.setFromMatrixPosition(le), this.getPositionToCartographic(ot, t), this.getEastNorthUpFrame(t.lat, t.lon, 0, se).invert(), le.premultiply(se), Z.setFromRotationMatrix(le, "ZXY"), t.azimuth = -Z.z, t.elevation = Z.x, t.roll = Z.y, t;
+  getCartographicFromObjectFrame(e, t, s = Pt) {
+    return s === er ? (Z.set(-Math.PI / 2, 0, 0, "XYZ"), le.makeRotationFromEuler(Z).premultiply(e)) : s === Pt ? (Z.set(-Math.PI / 2, 0, Math.PI, "XYZ"), le.makeRotationFromEuler(Z).premultiply(e)) : le.copy(e), ot.setFromMatrixPosition(le), this.getPositionToCartographic(ot, t), this.getEastNorthUpFrame(t.lat, t.lon, 0, se).invert(), le.premultiply(se), Z.setFromRotationMatrix(le, "ZXY"), t.azimuth = -Z.z, t.elevation = Z.x, t.roll = Z.y, t;
   }
   /**
    * Fills in the east, north, and up unit vectors for the ENU frame at the given latitude and
@@ -5514,7 +5514,7 @@ class Ln {
    */
   getPositionToCartographic(e, t) {
     this.getPositionToSurfacePoint(e, W), this.getPositionToNormal(W, ve);
-    const s = Ps.subVectors(e, W);
+    const s = Fs.subVectors(e, W);
     return t.lon = Math.atan2(ve.y, ve.x), t.lat = Math.asin(ve.z), t.height = Math.sign(s.dot(e)) * s.length(), t;
   }
   /**
@@ -5550,7 +5550,7 @@ class Ln {
     const s = this.radius, i = 1 / s.x ** 2, r = 1 / s.y ** 2, n = 1 / s.z ** 2, o = e.x * e.x * i, l = e.y * e.y * r, c = e.z * e.z * n, d = o + l + c, h = Math.sqrt(1 / d), A = W.copy(e).multiplyScalar(h);
     if (d < Yl)
       return isFinite(h) ? t.copy(A) : null;
-    const u = Ps.set(
+    const u = Fs.set(
       A.x * i * 2,
       A.y * r * 2,
       A.z * n * 2
@@ -5595,7 +5595,7 @@ class Ln {
    */
   getPositionElevation(e) {
     this.getPositionToSurfacePoint(e, W);
-    const t = Ps.subVectors(e, W);
+    const t = Fs.subVectors(e, W);
     return Math.sign(t.dot(e)) * t.length();
   }
   /**
@@ -5606,7 +5606,7 @@ class Ln {
    * @returns {Vector3}
    */
   closestPointToRayEstimate(e, t) {
-    return this.intersectRay(e, t) ? t : (se.makeScale(...this.radius).invert(), Pt.copy(e).applyMatrix4(se), W.set(0, 0, 0), Pt.closestPointToPoint(W, t).normalize(), se.makeScale(...this.radius), t.applyMatrix4(se));
+    return this.intersectRay(e, t) ? t : (se.makeScale(...this.radius).invert(), Ft.copy(e).applyMatrix4(se), W.set(0, 0, 0), Ft.closestPointToPoint(W, t).normalize(), se.makeScale(...this.radius), t.applyMatrix4(se));
   }
   /**
    * Copies the radius from the given ellipsoid into this one.
@@ -5774,7 +5774,7 @@ class Xl extends Ln {
 const oi = 0;
 function rr(a, e, t, s) {
   try {
-    return Fo.getByteLength(a, e, t, s);
+    return Po.getByteLength(a, e, t, s);
   } catch {
     return oi;
   }
@@ -5810,7 +5810,7 @@ function $l(a) {
     }
   }), t;
 }
-class Pn extends Gl {
+class Fn extends Gl {
   constructor(e = cs) {
     super(), this.manager = e, this.adjustmentTransform = new U();
   }
@@ -5849,7 +5849,7 @@ const nr = {
   RGB: "color",
   POSITION: "position"
 };
-class Fn extends Hl {
+class Pn extends Hl {
   constructor(e = cs) {
     super(), this.manager = e;
   }
@@ -5975,12 +5975,12 @@ class kn extends Ol {
           const x = new T();
           for (let Q = 0; Q < p; Q++)
             x.x += f[Q * 3 + 0] / p, x.y += f[Q * 3 + 1] / p, x.z += f[Q * 3 + 2] / p;
-          const D = [], F = [];
+          const D = [], P = [];
           u.scene.updateMatrixWorld(), u.scene.traverse((Q) => {
             if (Q.isMesh) {
-              F.push(Q);
-              const { geometry: K, material: V } = Q, P = new di(K, V, p);
-              P.position.copy(x), B && (P.position.x += B[0], P.position.y += B[1], P.position.z += B[2]), D.push(P);
+              P.push(Q);
+              const { geometry: K, material: V } = Q, F = new di(K, V, p);
+              F.position.copy(x), B && (F.position.x += B[0], F.position.y += B[1], F.position.z += B[2]), D.push(F);
             }
           });
           for (let Q = 0; Q < p; Q++) {
@@ -6020,10 +6020,10 @@ class kn extends Ol {
               S[Q * 3 + 2]
             ), v && Gt.multiplyScalar(v[Q]);
             for (let K = 0, V = D.length; K < V; K++) {
-              const P = D[K];
-              Vs.copy(Nt), M && (P.updateMatrixWorld(), ar.copy(Us).applyMatrix4(P.matrixWorld), this.ellipsoid.getPositionToCartographic(ar, Ns), this.ellipsoid.getEastNorthUpFrame(Ns.lat, Ns.lon, lr), Vs.setFromRotationMatrix(lr)), ze.compose(Us, Vs, Gt).multiply(A);
-              const O = F[K];
-              or.multiplyMatrices(ze, O.matrixWorld), P.setMatrixAt(Q, or);
+              const F = D[K];
+              Vs.copy(Nt), M && (F.updateMatrixWorld(), ar.copy(Us).applyMatrix4(F.matrixWorld), this.ellipsoid.getPositionToCartographic(ar, Ns), this.ellipsoid.getEastNorthUpFrame(Ns.lat, Ns.lon, lr), Vs.setFromRotationMatrix(lr)), ze.compose(Us, Vs, Gt).multiply(A);
+              const O = P[K];
+              or.multiplyMatrices(ze, O.matrixWorld), F.setMatrixAt(Q, or);
             }
           }
           u.scene.clear(), u.scene.add(...D), u.batchTable = i, u.featureTable = s, u.scene.batchTable = i, u.scene.featureTable = s, n(u);
@@ -6048,14 +6048,14 @@ class sc extends ql {
       const { type: l, buffer: c } = t.tiles[o];
       switch (l) {
         case "b3dm": {
-          const d = c.slice(), h = new Pn(s);
+          const d = c.slice(), h = new Fn(s);
           h.workingPath = this.workingPath, h.fetchOptions = this.fetchOptions, h.adjustmentTransform.copy(r);
           const A = h.parse(d.buffer);
           n.push(A);
           break;
         }
         case "pnts": {
-          const d = c.slice(), h = new Fn(s);
+          const d = c.slice(), h = new Pn(s);
           h.workingPath = this.workingPath, h.fetchOptions = this.fetchOptions;
           const A = h.parse(d.buffer);
           n.push(A);
@@ -6518,12 +6518,12 @@ class uc extends Vl {
     const h = n.transform, A = this._upRotationMatrix, u = (ke(e) || s).toLowerCase();
     switch (u) {
       case "b3dm": {
-        const b = new Pn(c);
+        const b = new Fn(c);
         b.workingPath = o, b.fetchOptions = l, b.adjustmentTransform.copy(A), d = b.parse(e);
         break;
       }
       case "pnts": {
-        const b = new Fn(c);
+        const b = new Pn(c);
         b.workingPath = o, b.fetchOptions = l, d = b.parse(e);
         break;
       }
@@ -7971,7 +7971,7 @@ function Lc(a, e = []) {
     }
   }), Promise.all(i);
 }
-function Pc(a, e = []) {
+function Fc(a, e = []) {
   var t;
   const s = ((t = a.json.bufferViews) == null ? void 0 : t.length) || 0, i = new Array(s).fill(null);
   return e.forEach(({ properties: r }) => {
@@ -7981,7 +7981,7 @@ function Pc(a, e = []) {
     }
   }), Promise.all(i);
 }
-class Fc {
+class Pc {
   constructor(e) {
     this.parser = e, this.name = At;
   }
@@ -7998,7 +7998,7 @@ class Fc {
     }
     const [n, o] = await Promise.all([
       Lc(t, r.propertyTextures),
-      Pc(t, r.propertyTables),
+      Fc(t, r.propertyTables),
       i
     ]), l = new wr(r, n, o);
     e.userData.structuralMetadata = l, e.traverse((c) => {
@@ -8170,7 +8170,7 @@ class Nc {
   }
   init(e) {
     const t = new Ve(e.manager);
-    this.dracoLoader && (t.setDRACOLoader(this.dracoLoader), e.manager.addHandler(this._dracoRegex, this.dracoLoader)), this.ktxLoader && t.setKTX2Loader(this.ktxLoader), this.meshoptDecoder && t.setMeshoptDecoder(this.meshoptDecoder), this.rtc && t.register(() => new Vc()), this.metadata && (t.register(() => new Fc()), t.register(() => new Uc())), this.plugins.forEach((s) => t.register(s)), e.manager.addHandler(this._gltfRegex, t), this.tiles = e, this._loader = t;
+    this.dracoLoader && (t.setDRACOLoader(this.dracoLoader), e.manager.addHandler(this._dracoRegex, this.dracoLoader)), this.ktxLoader && t.setKTX2Loader(this.ktxLoader), this.meshoptDecoder && t.setMeshoptDecoder(this.meshoptDecoder), this.rtc && t.register(() => new Vc()), this.metadata && (t.register(() => new Pc()), t.register(() => new Uc())), this.plugins.forEach((s) => t.register(s)), e.manager.addHandler(this._gltfRegex, t), this.tiles = e, this._loader = t;
   }
   dispose() {
     this.tiles.manager.removeHandler(this._gltfRegex), this.tiles.manager.removeHandler(this._dracoRegex), this.autoDispose && (this.ktxLoader.dispose(), this.dracoLoader.dispose());
@@ -9817,11 +9817,11 @@ class ch {
         s.z + m * x
       );
       Math.abs(D.y - s.y) > B && (D.y = s.y + Math.sign(D.y - s.y) * B), !I && D.y < S && (I = !0, v = x), c.push(D);
-      const F = I ? x - v : 0, Q = I && F > 0.1;
+      const P = I ? x - v : 0, Q = I && P > 0.1;
       if (!w && Q && D.y <= A) {
         if (M > 0) {
-          const V = c[M - 1], P = (A - V.y) / (D.y - V.y);
-          w = new g.Vector3().lerpVectors(V, D, P), w.y = A;
+          const V = c[M - 1], F = (A - V.y) / (D.y - V.y);
+          w = new g.Vector3().lerpVectors(V, D, F), w.y = A;
         } else
           w = D.clone(), w.y = A;
         c[M] = w, c.length = M + 1;
@@ -9833,9 +9833,9 @@ class ch {
       );
       if (Q && K > r) {
         if (M > 0) {
-          const V = c[M - 1], P = Math.sqrt(
+          const V = c[M - 1], F = Math.sqrt(
             Math.pow(V.x - s.x, 2) + Math.pow(V.z - s.z, 2)
-          ), O = K > P ? (r - P) / (K - P) : 0.5;
+          ), O = K > F ? (r - F) / (K - F) : 0.5;
           w = new g.Vector3(
             V.x + (D.x - V.x) * O,
             A,
@@ -9866,8 +9866,8 @@ class ch {
           M.z
         );
         this.teleportArch.lookAt(x);
-        const D = M.distanceTo(w), F = g.MathUtils.clamp((D - 2.5) / 7.5, 0, 1);
-        this.teleportArch.material.opacity = 0.24 * F, this.teleportArch.visible = F > 0.01;
+        const D = M.distanceTo(w), P = g.MathUtils.clamp((D - 2.5) / 7.5, 0, 1);
+        this.teleportArch.material.opacity = 0.24 * P, this.teleportArch.visible = P > 0.01;
       } else
         this.teleportArch.visible = !1;
   }
@@ -9990,12 +9990,12 @@ class hh {
           this.camera.getWorldDirection(x), x.y = 0, x.normalize();
           const D = new g.Vector3().crossVectors(x, this.camera.up).normalize();
           if (Math.abs(E) > 0.1) {
-            const F = this.MOVE_SPEED * B * M * this.currentSpeed * e;
-            r.position.addScaledVector(x, -E * F), n = !0;
+            const P = this.MOVE_SPEED * B * M * this.currentSpeed * e;
+            r.position.addScaledVector(x, -E * P), n = !0;
           }
           if (Math.abs(y) > 0.1) {
-            const F = this.MOVE_SPEED * B * M * this.currentSpeed * e;
-            r.position.addScaledVector(D, y * F), n = !0;
+            const P = this.MOVE_SPEED * B * M * this.currentSpeed * e;
+            r.position.addScaledVector(D, y * P), n = !0;
           }
         }
       }
@@ -10012,8 +10012,8 @@ class hh {
           else if (Math.abs(y) > this.inputDeadzone) {
             const x = this.lastTurnInput * this.turnSmoothingFactor + y * (1 - this.turnSmoothingFactor);
             if (this.lastTurnInput = x, Math.abs(x) > this.inputDeadzone) {
-              const D = this.comfortSettings.reducedMotion ? this.TURN_SPEED * 0.5 : this.TURN_SPEED, F = x * D * Math.min(e, 1 / 30);
-              r.rotation.y -= F, r.rotation.y = this.normalizeAngle(r.rotation.y);
+              const D = this.comfortSettings.reducedMotion ? this.TURN_SPEED * 0.5 : this.TURN_SPEED, P = x * D * Math.min(e, 1 / 30);
+              r.rotation.y -= P, r.rotation.y = this.normalizeAngle(r.rotation.y);
             }
           } else
             this.lastTurnInput *= 0.9;
@@ -10522,7 +10522,25 @@ class Ah {
 }
 class uh {
   constructor(e, t, s, i = null) {
-    this.renderer = e, this.camera = t, this.scene = s, this.container = i || document.body, this.isARSupported = !1, this.isARPresenting = !1, this.isQuest2 = !1, this.isQuest3 = !1, this.arButton = null, this.buttonObserver = null, this.onSessionStart = null, this.onSessionEnd = null, this.onSessionPause = null, this.onSessionResume = null, this.activeSession = null, this.sessionVisibilityHandler = null, this.sessionInit = null, this.sessionRequestPromise = null, this.sessionRequestGeneration = 0, this.sessionRequestTimeoutId = null, this.sessionVisibilityState = "none", this.sessionHiddenAt = 0, this.sessionResumedAt = 0, this.lastHiddenDurationMs = 0, this.failedResumeRecoveryTimer = null, this.longHiddenRecoveryTimer = null, this.sessionFrameHeartbeatId = null, this.sessionFrameWatchInterval = null, this.sessionFrameValidationTimer = null, this.lastSessionFrameAt = 0, this.sessionOfferPromise = null, this.recoverySuggested = !1, this.endingFailedResume = !1, this.failedResumeWindowMs = 2500, this.failedResumeMinHiddenMs = 1e3, this.failedResumeValidationMs = 500, this.longHiddenRecoveryMs = 12e3, this.frameStallRecoveryMs = 12e3, this.frameStallValidationMs = 1e3, this.frameStallPollMs = 1e3, this.sessionRequestTimeoutMs = 12e3, this.isDisposed = !1;
+    this.renderer = e, this.camera = t, this.scene = s, this.container = i || document.body, this.isARSupported = !1, this.isARPresenting = !1, this.isQuest2 = !1, this.isQuest3 = !1, this.arButton = null, this.buttonObserver = null, this.onSessionStart = null, this.onSessionEnd = null, this.onSessionPause = null, this.onSessionResume = null, this.activeSession = null, this.sessionVisibilityHandler = null, this.sessionInit = null, this.sessionRequestPromise = null, this.sessionRequestGeneration = 0, this.sessionRequestTimeoutId = null, this.sessionVisibilityState = "none", this.sessionHiddenAt = 0, this.sessionResumedAt = 0, this.lastHiddenDurationMs = 0, this.failedResumeRecoveryTimer = null, this.longHiddenRecoveryTimer = null, this.sessionFrameHeartbeatId = null, this.sessionFrameWatchInterval = null, this.sessionFrameValidationTimer = null, this.lastSessionFrameAt = 0, this.sessionOfferPromise = null, this.recoverySuggested = !1, this.endingFailedResume = !1, this.failedResumeWindowMs = 2500, this.failedResumeMinHiddenMs = 1e3, this.failedResumeValidationMs = 500, this.longHiddenRecoveryMs = 12e3, this.frameStallRecoveryMs = 12e3, this.endFailedResumes = !0, this.frameStallValidationMs = 1e3, this.frameStallPollMs = 1e3, this.sessionRequestTimeoutMs = 12e3, this.isDisposed = !1;
+  }
+  /**
+   * Tune when a stalled AR session is ended (ar.settings in the viewer config).
+   *
+   * hiddenSessionTimeoutMs  end a session that stays hidden this long with no
+   *                         controllers or hands (default 12000, 0 = never)
+   * frameStallTimeoutMs     end a visible session that has drawn no frames
+   *                         this long (default 12000, 0 = never)
+   * endFailedResume         end a session that wakes for a moment and goes
+   *                         hidden again with no inputs (default true)
+   *
+   * A headset passed between people goes hidden each time it comes off; a
+   * longer hidden timeout and endFailedResume: false keep the session (and the
+   * placed model) through the hand-over.
+   */
+  configureRecovery(e = {}) {
+    const t = (s, i) => Number.isFinite(s) && s >= 0 ? s : i;
+    this.longHiddenRecoveryMs = t(e.hiddenSessionTimeoutMs, this.longHiddenRecoveryMs), this.frameStallRecoveryMs = t(e.frameStallTimeoutMs, this.frameStallRecoveryMs), typeof e.endFailedResume == "boolean" && (this.endFailedResumes = e.endFailedResume);
   }
   init() {
     this.renderer.xr.enabled = !0, this.removeExistingARButtons(), this.checkARSupported().then(() => {
@@ -10639,10 +10657,10 @@ class uh {
     if (!e || e !== this.activeSession) return;
     const t = Date.now(), s = e.visibilityState || "hidden", i = this.sessionVisibilityState;
     if (s === "visible") {
-      this.clearFailedResumeRecoveryTimer(), this.clearLongHiddenRecoveryTimer(), this.lastHiddenDurationMs = this.sessionHiddenAt ? t - this.sessionHiddenAt : 0, this.sessionHiddenAt = 0, this.sessionResumedAt = t, this.sessionVisibilityState = "visible", this.isARPresenting = !0, this.onSessionResume?.(e);
+      this.clearFailedResumeRecoveryTimer(), this.clearLongHiddenRecoveryTimer(), this.lastHiddenDurationMs = this.sessionHiddenAt ? t - this.sessionHiddenAt : 0, this.sessionHiddenAt = 0, this.sessionResumedAt = t, this.lastSessionFrameAt = t, this.sessionVisibilityState = "visible", this.isARPresenting = !0, this.onSessionResume?.(e);
       return;
     }
-    this.sessionVisibilityState = s, this.sessionHiddenAt || (this.sessionHiddenAt = t), i === "visible" && this.lastHiddenDurationMs >= this.failedResumeMinHiddenMs && this.sessionResumedAt > 0 && t - this.sessionResumedAt <= this.failedResumeWindowMs && this.scheduleFailedResumeRecovery(e), this.scheduleLongHiddenRecovery(e), this.onSessionPause?.(e);
+    this.sessionVisibilityState = s, this.sessionHiddenAt || (this.sessionHiddenAt = t), i === "visible" && this.lastHiddenDurationMs >= this.failedResumeMinHiddenMs && this.sessionResumedAt > 0 && t - this.sessionResumedAt <= this.failedResumeWindowMs && this.endFailedResumes && this.scheduleFailedResumeRecovery(e), this.scheduleLongHiddenRecovery(e), this.onSessionPause?.(e);
   }
   clearFailedResumeRecoveryTimer() {
     this.failedResumeRecoveryTimer && (clearTimeout(this.failedResumeRecoveryTimer), this.failedResumeRecoveryTimer = null);
@@ -10651,7 +10669,7 @@ class uh {
     this.longHiddenRecoveryTimer && (clearTimeout(this.longHiddenRecoveryTimer), this.longHiddenRecoveryTimer = null);
   }
   scheduleLongHiddenRecovery(e) {
-    this.longHiddenRecoveryTimer || (this.longHiddenRecoveryTimer = setTimeout(() => {
+    this.longHiddenRecoveryTimer || !this.longHiddenRecoveryMs || (this.longHiddenRecoveryTimer = setTimeout(() => {
       this.longHiddenRecoveryTimer = null, this.endStalledSession(
         e,
         "AR session remained hidden without frames or inputs; ending it and restoring the native AR offer"
@@ -10665,7 +10683,7 @@ class uh {
       this.isDisposed || e !== this.activeSession || (this.lastSessionFrameAt = Date.now(), this.sessionFrameHeartbeatId = e.requestAnimationFrame(t));
     };
     this.sessionFrameHeartbeatId = e.requestAnimationFrame(t), this.sessionFrameWatchInterval = setInterval(() => {
-      this.isDisposed || e !== this.activeSession || Date.now() - this.lastSessionFrameAt < this.frameStallRecoveryMs || this.sessionFrameValidationTimer || (this.sessionFrameValidationTimer = setTimeout(() => {
+      this.isDisposed || e !== this.activeSession || !this.frameStallRecoveryMs || e.visibilityState === "hidden" || Date.now() - this.lastSessionFrameAt < this.frameStallRecoveryMs || this.sessionFrameValidationTimer || (this.sessionFrameValidationTimer = setTimeout(() => {
         this.sessionFrameValidationTimer = null, !(Date.now() - this.lastSessionFrameAt < this.frameStallRecoveryMs) && this.endStalledSession(
           e,
           "AR session stopped producing XR frames; ending it and restoring the native AR offer",
@@ -11115,7 +11133,7 @@ class Ch extends St {
       worldCubeSize: 1e3,
       worldCubeOpacity: 0.1,
       ...i
-    }, this.container = r, this.options = n, this.arCore = new uh(e, t, s, r), this.handTracking = this.config.enableHandTracking ? new bh(e, n) : null, this.modelGroup = new g.Group(), this.modelGroup.name = "AR Model Group", this.scene.add(this.modelGroup), this.currentModel = null, this.pendingModel = null, this.pendingModelConfig = null, this.currentModelScale = this.config.defaultScale, this.worldCube = null, this.config.enableWorldCube && this.createWorldCube(), this.isARPresenting = !1, this.previousGestureType = null, this.init();
+    }, this.container = r, this.options = n, this.arCore = new uh(e, t, s, r), this.arCore.configureRecovery(this.config), this.handTracking = this.config.enableHandTracking ? new bh(e, n) : null, this.modelGroup = new g.Group(), this.modelGroup.name = "AR Model Group", this.scene.add(this.modelGroup), this.currentModel = null, this.pendingModel = null, this.pendingModelConfig = null, this.currentModelScale = this.config.defaultScale, this.worldCube = null, this.config.enableWorldCube && this.createWorldCube(), this.isARPresenting = !1, this.previousGestureType = null, this.init();
   }
   setCamera(e) {
     this.camera = e, this.arCore.camera = e;
@@ -11369,11 +11387,11 @@ function Yn(a) {
       o(f, p) && (!o(f - 1, p) || !o(f + 1, p) || !o(f, p - 1) || !o(f, p + 1)) && l.push([e.min.x + (f + 0.5) * i, e.min.z + (p + 0.5) * r, s[p * t + f]]);
   const c = { lowest: s, N: t, minX: e.min.x, minZ: e.min.z, sx: i, sz: r };
   if (l.length < 3) return { a: 0, b: 0, c: e.min.y, grid: c };
-  let d = Pr(l);
+  let d = Fr(l);
   const h = l.map(([p, f, m]) => m - (d.a * p + d.b * f + d.c)), A = Math.sqrt(h.reduce((p, f) => p + f * f, 0) / h.length), u = l.filter((p, f) => Math.abs(h[f]) <= 2 * A);
-  return u.length >= 3 && (d = Pr(u)), { ...d, grid: c };
+  return u.length >= 3 && (d = Fr(u)), { ...d, grid: c };
 }
-function Pr(a) {
+function Fr(a) {
   let e = 0, t = 0, s = 0, i = 0, r = 0, n = 0, o = 0, l = 0;
   const c = a.length;
   for (const [f, m, C] of a)
@@ -11641,8 +11659,8 @@ function Mh() {
       const I = -5.5 + 11 * (w / 24), S = -5.5 + (5.5 - -5.5) * ((w + 1) / 24);
       for (const v of [-1, 1])
         for (let B = m; B < C; B++) {
-          const M = h(I, B, v), x = h(S, B, v), D = h(S, B + 1, v), F = h(I, B + 1, v);
-          v > 0 ? E.push(...M, ...x, ...D, ...M, ...D, ...F) : E.push(...M, ...D, ...x, ...M, ...F, ...D);
+          const M = h(I, B, v), x = h(S, B, v), D = h(S, B + 1, v), P = h(I, B + 1, v);
+          v > 0 ? E.push(...M, ...x, ...D, ...M, ...D, ...P) : E.push(...M, ...D, ...x, ...M, ...P, ...D);
         }
     }
     const b = new g.BufferGeometry();
@@ -11713,7 +11731,7 @@ function xh(a) {
   const r = new g.BufferGeometry();
   return r.setAttribute("position", new g.BufferAttribute(t, 3)), r.setAttribute("color", new g.BufferAttribute(s, 3)), r.computeVertexNormals(), r.computeBoundingSphere(), r;
 }
-class Fr {
+class Pr {
   /**
    * Initialize debug commands with a BelowViewer instance
    * 
@@ -12191,7 +12209,7 @@ class Qh extends St {
   }
   init() {
     try {
-      this.initRenderer(), this.sceneManager = new Wo(this.config.scene), this.cameraManager = new ha(this.config.camera), this.modelLoader = new ee(this.renderer, this.config), this.tilesetLoader = new Yc(this.renderer, this.cameraManager.camera), this.isConstrainedSafari = this.modelLoader?.isIOSWebKit || !1, this.initStereo(), this.renderer?.getPixelRatio ? this.originalPixelRatio = this.renderer.getPixelRatio() : typeof window < "u" && (this.originalPixelRatio = window.devicePixelRatio || 1), this.pixelRatioBeforeThrottle = this.originalPixelRatio, this.isVREnabled && this.initVR(), this.isAREnabled && this.initAR(), this.cameraManager.initControls(this.renderer.domElement), this.setupEventListeners(), this.startRenderLoop(), this.isInitialized = !0, typeof window < "u" && Fr.init(this), this.config.perfStats && this.setPerfStats(!0), this.emit("initialized");
+      this.initRenderer(), this.sceneManager = new Wo(this.config.scene), this.cameraManager = new ha(this.config.camera), this.modelLoader = new ee(this.renderer, this.config), this.tilesetLoader = new Yc(this.renderer, this.cameraManager.camera), this.isConstrainedSafari = this.modelLoader?.isIOSWebKit || !1, this.initStereo(), this.renderer?.getPixelRatio ? this.originalPixelRatio = this.renderer.getPixelRatio() : typeof window < "u" && (this.originalPixelRatio = window.devicePixelRatio || 1), this.pixelRatioBeforeThrottle = this.originalPixelRatio, this.isVREnabled && this.initVR(), this.isAREnabled && this.initAR(), this.cameraManager.initControls(this.renderer.domElement), this.setupEventListeners(), this.startRenderLoop(), this.isInitialized = !0, typeof window < "u" && Pr.init(this), this.config.perfStats && this.setPerfStats(!0), this.emit("initialized");
     } catch (e) {
       console.error("Failed to initialize BelowViewer:", e), this.emit("error", e);
     }
@@ -12779,7 +12797,7 @@ class Qh extends St {
    * @since 1.0.0
    */
   dispose() {
-    this.currentAbortController && this.currentAbortController.abort(), typeof window < "u" && Fr.cleanup(), this.vrManager && (this.vrManager.dispose(), this.vrManager = null), this.vrSurface && (this.vrSurface.dispose(), this.vrSurface = null), this.vrPassthrough && (this.vrPassthrough.dispose(), this.vrPassthrough = null), this.arManager && (this.arManager.dispose(), this.arManager = null), this.renderer && this.renderer.setAnimationLoop(null), this.loadedModels.forEach(({ model: e, tileset: t }) => {
+    this.currentAbortController && this.currentAbortController.abort(), typeof window < "u" && Pr.cleanup(), this.vrManager && (this.vrManager.dispose(), this.vrManager = null), this.vrSurface && (this.vrSurface.dispose(), this.vrSurface = null), this.vrPassthrough && (this.vrPassthrough.dispose(), this.vrPassthrough = null), this.arManager && (this.arManager.dispose(), this.arManager = null), this.renderer && this.renderer.setAnimationLoop(null), this.loadedModels.forEach(({ model: e, tileset: t }) => {
       e.parent && e.parent.remove(e), t && this.tilesetLoader && this.tilesetLoader.disposeTileset(t), Ds(e);
     }), this.loadedModels = [], this.cameraManager && (this.cameraManager.dispose(), this.cameraManager = null), this.renderer && (this.renderer.dispose(), this.renderer.domElement && this.renderer.domElement.parentNode && this.renderer.domElement.parentNode.removeChild(this.renderer.domElement), this.renderer = null), this.modelLoader && (this.modelLoader.dispose(), this.modelLoader = null), this.tilesetLoader && (this.tilesetLoader.dispose(), this.tilesetLoader = null), this.perfMonitor && (this.perfMonitor.dispose(), this.perfMonitor = null), window.removeEventListener("resize", this.onWindowResize.bind(this)), this.removeAllListeners(), this.isInitialized = !1;
   }
@@ -13586,16 +13604,16 @@ class is extends en {
   }
 }
 const qs = new st(), _r = new T(), Ur = new T(), q = new st(), z = new st(), ce = new st(), zs = new T(), js = new U(), j = new Yo(), Vr = new T(), qt = new tt(), zt = new It(), he = new st();
-let de, Pe;
+let de, Fe;
 function Nr(a, e, t) {
-  return he.set(0, 0, -e, 1).applyMatrix4(a.projectionMatrix), he.multiplyScalar(1 / he.w), he.x = Pe / t.width, he.y = Pe / t.height, he.applyMatrix4(a.projectionMatrixInverse), he.multiplyScalar(1 / he.w), Math.abs(Math.max(he.x, he.y));
+  return he.set(0, 0, -e, 1).applyMatrix4(a.projectionMatrix), he.multiplyScalar(1 / he.w), he.x = Fe / t.width, he.y = Fe / t.height, he.applyMatrix4(a.projectionMatrixInverse), he.multiplyScalar(1 / he.w), Math.abs(Math.max(he.x, he.y));
 }
 function Rh(a, e) {
   const t = a.matrixWorld, s = a.geometry, i = s.attributes.instanceStart, r = s.attributes.instanceEnd, n = Math.min(s.instanceCount, i.count);
   for (let o = 0, l = n; o < l; o++) {
     j.start.fromBufferAttribute(i, o), j.end.fromBufferAttribute(r, o), j.applyMatrix4(t);
     const c = new T(), d = new T();
-    de.distanceSqToSegment(j.start, j.end, d, c), d.distanceTo(c) < Pe * 0.5 && e.push({
+    de.distanceSqToSegment(j.start, j.end, d, c), d.distanceTo(c) < Fe * 0.5 && e.push({
       point: d,
       pointOnLine: c,
       distance: de.origin.distanceTo(d),
@@ -13623,7 +13641,7 @@ function Dh(a, e, t) {
     q.applyMatrix4(s), z.applyMatrix4(s), q.multiplyScalar(1 / q.w), z.multiplyScalar(1 / z.w), q.x *= r.x / 2, q.y *= r.y / 2, z.x *= r.x / 2, z.y *= r.y / 2, j.start.copy(q), j.start.z = 0, j.end.copy(z), j.end.z = 0;
     const f = j.closestPointToPointParameter(zs, !0);
     j.at(f, Vr);
-    const m = et.lerp(q.z, z.z, f), C = m >= -1 && m <= 1, y = zs.distanceTo(Vr) < Pe * 0.5;
+    const m = et.lerp(q.z, z.z, f), C = m >= -1 && m <= 1, y = zs.distanceTo(Vr) < Fe * 0.5;
     if (C && y) {
       j.start.fromBufferAttribute(l, A), j.end.fromBufferAttribute(c, A), j.start.applyMatrix4(n), j.end.applyMatrix4(n);
       const E = new T(), b = new T();
@@ -13676,10 +13694,10 @@ class Lh extends ls {
     const r = e.params.Line2 !== void 0 && e.params.Line2.threshold || 0;
     de = e.ray;
     const n = this.matrixWorld, o = this.geometry, l = this.material;
-    Pe = l.linewidth + r, o.boundingSphere === null && o.computeBoundingSphere(), zt.copy(o.boundingSphere).applyMatrix4(n);
+    Fe = l.linewidth + r, o.boundingSphere === null && o.computeBoundingSphere(), zt.copy(o.boundingSphere).applyMatrix4(n);
     let c;
     if (s)
-      c = Pe * 0.5;
+      c = Fe * 0.5;
     else {
       const h = Math.max(i.near, zt.distanceToPoint(de.origin));
       c = Nr(i, h, l.resolution);
@@ -13689,7 +13707,7 @@ class Lh extends ls {
     o.boundingBox === null && o.computeBoundingBox(), qt.copy(o.boundingBox).applyMatrix4(n);
     let d;
     if (s)
-      d = Pe * 0.5;
+      d = Fe * 0.5;
     else {
       const h = Math.max(i.near, qt.distanceToPoint(de.origin));
       d = Nr(i, h, l.resolution);
@@ -13766,7 +13784,7 @@ class Gr extends Lh {
     super(e, t), this.isLine2 = !0, this.type = "Line2";
   }
 }
-class Ph {
+class Fh {
   /**
    * Set the objects to use for raycasting during measurement
    * 
@@ -15029,7 +15047,7 @@ class Ii {
     return new Ii(e, t);
   }
 }
-class Fh {
+class Ph {
   constructor(e) {
     this.scene = e, this.particleBounds = {
       min: new g.Vector3(-50, -25, -50),
@@ -15456,7 +15474,7 @@ class _h {
 }
 class Uh {
   constructor(e, t, s) {
-    this.scene = e, this.renderer = t, this.camera = s, this.isDiveModeEnabled = !1, this.currentVRMode = null, this.lighting = new _h(e), this.particles = new Fh(e), this.torch = new kh(e), this.isQuest2 = !1, this.isQuest3 = !1, this._fallbackHandedness = /* @__PURE__ */ new Map(), this.detectQuestDevice(), this.applyModeSettings();
+    this.scene = e, this.renderer = t, this.camera = s, this.isDiveModeEnabled = !1, this.currentVRMode = null, this.lighting = new _h(e), this.particles = new Ph(e), this.torch = new kh(e), this.isQuest2 = !1, this.isQuest3 = !1, this._fallbackHandedness = /* @__PURE__ */ new Map(), this.detectQuestDevice(), this.applyModeSettings();
   }
   setCamera(e) {
     this.camera = e;
@@ -15898,7 +15916,7 @@ class ci extends St {
   }
   _maybeAttachMeasurementSystem() {
     if (!this.config.enableMeasurement || this.measurementSystem) return;
-    this.measurementSystem = new Ph({
+    this.measurementSystem = new Fh({
       scene: this.belowViewer.sceneManager.scene,
       camera: this.belowViewer.cameraManager.camera,
       renderer: this.belowViewer.renderer,

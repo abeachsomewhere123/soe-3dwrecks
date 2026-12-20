@@ -13,12 +13,12 @@
     {
         "imports": {
             "three": "/vendor/three/0.179.1/three.module.js",
-            "belowjs": "/vendor/belowjs/1.9.1-soe.1/belowjs.js"
+            "belowjs": "/vendor/belowjs/1.9.1-soe.2/belowjs.js"
         }
     }
     </script>
     <!-- three.js and BelowJS are served from /vendor/ (BelowJS built from abeachsomewhere123/belowjs 0983acf). -->
-    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.1/belowjs.css">
+    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2/belowjs.css">
     <link rel="stylesheet" href="/assets/viewer.css">
     <link rel="stylesheet" href="/assets/wreck-extras.css?v=cac290bd">
 
@@ -112,7 +112,8 @@
         import { addVrStarts } from '/assets/xr-start.js';
         import { addUnderwater } from '/assets/underwater.js?v=8bfe6ef1';
         import { addWreckExtras } from '/assets/wreck-extras.js?v=84baac3b';
-        import { addVrExit } from '/assets/vr-exit.js';
+        import { addVrExit } from '/assets/vr-exit.js?v=2';
+        import { addXrHandover } from '/assets/xr-handover.js';
 
         const statusEl = document.getElementById('status');
 
@@ -242,6 +243,8 @@
             addVrExit(viewer);
             addBackLink();
             showXrPrompt(viewer, params.get('mode'));
+            // Passing the headset around: one tap back into VR, where you were.
+            addXrHandover(viewer, 'vr');
 
             statusEl.hidden = true;
             setTimeout(() => {
