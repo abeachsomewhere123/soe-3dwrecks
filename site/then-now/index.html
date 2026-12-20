@@ -240,6 +240,7 @@
         import { addWreckExtras } from '/assets/wreck-extras.js?v=84baac3b';
         import { addVrStarts } from '/assets/xr-start.js';
         import { addVrExit } from '/assets/vr-exit.js?v=2';
+        import { addXrHandover } from '/assets/xr-handover.js';
 
         const statusEl = document.getElementById('status');
         const showStatus = (heading, detail) => {
@@ -309,6 +310,8 @@
             const extras = addWreckExtras(viewer, { ui: false, dimWreck: false, inside: false });
             addBackLink();
             addVrExit(viewer);
+            // Passing the headset around: one tap back into VR, where you were.
+            addXrHandover(viewer, 'vr');
             keepSurveyMode(viewer);
             setUpComparison(viewer, extras);
             setUpVr(viewer, extras);
