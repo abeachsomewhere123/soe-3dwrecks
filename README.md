@@ -80,9 +80,7 @@ For a card picture, add `site/thumbnails/<file>.jpg` (e.g. `Euro.jpg`, 800×500)
 
 Replacing a file under the same name reaches returning visitors within a day.
 
-**Dev-only models** go in the `soeglb-dev` bucket instead: only the dev Worker reads it, so they show on the dev site and never on the live one. Put the model at the bucket's top level (`Batman.glb`), its AR copy under `ar/` (`ar/Batman.glb`), and its name, credit and camera start in that bucket's own `metadata.json`. To publish one, copy the files into `soeglb` and `soeglb-ar` and its `metadata.json` entry into the live one. Raw uploads are kept under `incoming/`, which isn't listed.
-
-Batman (dev only, December 2026) came from Metashape in its own arbitrary units and axes. It was levelled on a plane fitted to the seabed round the wreck, turned upright (the export had the wreck pointing down), laid with the bow (the pointed end) towards +x and the origin on the sand at mid-wreck, and scaled so the hull, 232.5 units from stern to stem in the scan, is 154 ft (46.94 m), the Batman's registered length. The scale is only as good as that reading of the broken stern; a measured distance on the wreck would firm it up.
+**Dev-only models** go in the `soeglb-dev` bucket instead: only the dev Worker reads it, so they show on the dev site and never on the live one. Put the model at the bucket's top level (`Name.glb`), its AR copy under `ar/` (`ar/Name.glb`), and its name, credit and camera start in that bucket's own `metadata.json`. To publish one, copy the files into `soeglb` and `soeglb-ar` and its `metadata.json` entry into the live one. Raw uploads are kept under `incoming/`, which isn't listed.
 
 ## AR copies of the models
 
@@ -96,7 +94,6 @@ The AR page loads a lighter copy of each model when one exists, because the full
 | --- | --- | --- |
 | Euro | 34 MB, 829k triangles, 4096 px textures | 6.5 MB, 249k triangles, 2048 px textures |
 | Wareatea (170 ft) | 41 MB, 1.07M triangles, 8192 px texture | 4.9 MB, 334k triangles, 4096 px texture |
-| Batman (154 ft, dev only) | 30 MB, 800k triangles, 8192 px texture | 3.7 MB, 240k triangles, 4096 px texture |
 
 - **Making one** (glTF Transform 4.5 and KTX-Software 4.4 on the path):
 
@@ -110,7 +107,6 @@ gltf-transform draco e.glb Model-AR.glb
 ```
 
 Check that the copy's bounding box matches the full model's to within a few millimetres: the viewer centres the model on it, and the wreck extras (markers, reconstruction) are placed in the file's own coordinates. Use Draco rather than Meshopt, which quantises positions behind a node transform.
-
 
 ## Deploying the Worker
 
