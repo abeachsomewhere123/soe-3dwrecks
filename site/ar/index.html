@@ -13,11 +13,11 @@
     {
         "imports": {
             "three": "/vendor/three/0.179.1/three.module.js",
-            "belowjs": "/vendor/belowjs/1.8.0-dev.5bf0695/belowjs.js"
+            "belowjs": "/vendor/belowjs/1.9.1-soe.2/belowjs.js"
         }
     }
     </script>
-    <link rel="stylesheet" href="/vendor/belowjs/1.8.0-dev.5bf0695/belowjs.css">
+    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2/belowjs.css">
     <link rel="stylesheet" href="/assets/viewer.css">
     <link rel="stylesheet" href="/assets/wreck-extras.css?v=cac290bd">
 
@@ -92,8 +92,8 @@
         // https://shipwreck-models.abeachsomewhere.workers.dev
         //
         // Off the live site (the dev site and local testing) the list comes
-        // from the dev Worker, which adds lighter AR copies of the models
-        // (arUrl, from the soeglb-ar bucket). See worker/wrangler.toml.
+        // from the dev Worker, which adds the dev-only models (soeglb-dev bucket)
+        // and lighter AR copies (arUrl). See worker/wrangler.toml.
         const LIVE_HOST = '3dwrecks.southernoceanexploration.com';
         const MODELS_API = location.hostname === LIVE_HOST
             ? 'https://models.southernoceanexploration.com'
@@ -104,9 +104,10 @@
         import { addBackLink, showXrPrompt } from '/assets/xr-prompt.js';
         import { fitStartViewToScreen } from '/assets/fit-view.js';
         import { placeArModel } from '/assets/xr-start.js';
-        import { addArTablePlacement } from '/assets/ar-table.js';
+        import { addArTablePlacement } from '/assets/ar-table.js?v=a24546f9';
         import { addWreckExtras } from '/assets/wreck-extras.js?v=84baac3b';
-        import { addVrExit } from '/assets/vr-exit.js';
+        import { addVrExit } from '/assets/vr-exit.js?v=2';
+        import { addXrHandover } from '/assets/xr-handover.js';
 
         const statusEl = document.getElementById('status');
 
@@ -185,7 +186,11 @@
                             enableWorldCube: true,
                             defaultScale: 0.05,
                             worldCubeSize: 1000.0,
-                            worldCubeOpacity: 0.1
+                            worldCubeOpacity: 0.1,
+                            // Keep AR through headset hand-overs: BelowJS
+                            // otherwise ends a session hidden for 12 s.
+                            hiddenSessionTimeoutMs: 5 * 60 * 1000,
+                            endFailedResume: false
                         }
                     }
                 }
@@ -224,6 +229,8 @@
             fitStartViewToScreen(viewer);
             addBackLink();
             showXrPrompt(viewer, params.get('mode'));
+            // Passing the headset around: one tap back into AR.
+            addXrHandover(viewer, 'ar');
 
             statusEl.hidden = true;
             setTimeout(() => {

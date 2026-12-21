@@ -15,7 +15,7 @@
 
 ## Underwater look
 
-`site/assets/underwater.js` adds blue water that fades with distance, a sandy seabed out to the horizon to the browser/VR viewer, plus drifting marine snow in VR. It finds the seabed height from the edge of each scan, so new models need no settings. Colours, haze and snow are constants at the top of the file. Where the edge of a scan is all sand but the sand inside dips lower (scour round the wreck, as on the Batman), the seabed is cut to the scan's outline and a second, lower seabed fills the cut just under the scanned sand, so the scan's own sand isn't buried. Where the wreck runs to the edge of the scan (the Euro), there is one seabed at the edge's height. Add `&water=off` to a `/view/` link to see the bare scan.
+`site/assets/underwater.js` adds blue water that fades with distance, a sandy seabed out to the horizon to the browser/VR viewer, plus drifting marine snow in VR. It finds the seabed height from the edge of each scan, so new models need no settings. Colours, haze and snow are constants at the top of the file. Where the edge of a scan is all sand but the sand inside dips lower (scour round the wreck, as on the Wareatea), the seabed is cut to the scan's outline and a second, lower seabed fills the cut just under the scanned sand, so the scan's own sand isn't buried. Where the wreck runs to the edge of the scan (the Euro), there is one seabed at the edge's height. Add `&water=off` to a `/view/` link to see the bare scan.
 
 ## Seabed passthrough (off)
 
@@ -51,7 +51,9 @@ On `dev` nothing loads from a CDN: three.js, BelowJS, the KTX2 transcoder and Dr
 
 The towing gear follows British-built steam tugs of the period: the towing hook (spring buffered, slip type) on a beam at the after end of the deckhouse, amidships just abaft the funnel, so the tug pivots about her middle under tow and resists being girded; a clear after deck with only the low engine room casing and skylight, under four towing bows that carry the rope clear; quarter bitts for mooring; and the steering quadrant on deck at the stern (where dive reports place it), worked by rods and chains from the wheelhouse. The boat and mainmast sit forward of the hook, out of the tow's sweep. Glass is see-through, so you can look into the wheelhouse and out of it.
 
-**Exit VR / Exit AR** (`site/assets/vr-exit.js`, all models, on `/view/` and `/ar/`): a button on the back of the right wrist. Look at it for about a second and a half, or touch it with the left controller for about a second, and the VR session ends. The headset's own menu button still works too.
+**Exit VR / Exit AR** (`site/assets/vr-exit.js`, all models, on `/view/` and `/ar/`): a button on the back of the right wrist. Look at it for about two seconds and the session ends. The headset's own menu button still works too. (It used to end on a touch from the left controller as well; that went because people passing the headset around hold both controllers together.)
+
+**Passing the headset around** (`site/assets/xr-handover.js`, `/view/`, `/ar/` and `/then-now/`): taking a Quest off pauses VR or AR and putting it back on carries on. The AR page sets BelowJS `hiddenSessionTimeoutMs` to 5 minutes and `endFailedResume: false` (BelowJS 1.9.1-soe.2), so AR is no longer ended 12 seconds after the headset comes off. If the headset ends the session anyway (it went to sleep, or someone quit from the Meta menu), the browser view shows a big **Back into VR** (or AR) button; in VR it puts you back where you were on the same wreck, for up to 15 minutes. Leaving with the wrist button starts the next dive at the wreck's start position. In AR the wreck is pinned to a WebXR anchor where it was put down (`site/assets/ar-table.js`), so it stays on the table when the headset is taken off and put back on, even if the headset moves its idea of where AR started. On the headset, a longer Settings, System, Power, Display off timeout keeps it from sleeping between people.
 
 **On the AR page** (`/ar/`), the same file adds the reconstruction to the tabletop wreck: click a thumbstick to fade between the wreck and the reconstruction. The depth gauge and stepping inside are left out at that scale.
 
@@ -78,6 +80,8 @@ For a card picture, add `site/thumbnails/<file>.jpg` (e.g. `Euro.jpg`, 800×500)
 
 Replacing a file under the same name reaches returning visitors within a day.
 
+**Dev-only models** go in the `soeglb-dev` bucket instead: only the dev Worker reads it, so they show on the dev site and never on the live one. Put the model at the bucket's top level (`Name.glb`), its AR copy under `ar/` (`ar/Name.glb`), and its name, credit and camera start in that bucket's own `metadata.json`. To publish one, copy the files into `soeglb` and `soeglb-ar` and its `metadata.json` entry into the live one. Raw uploads are kept under `incoming/`, which isn't listed.
+
 ## AR copies of the models
 
 The AR page loads a lighter copy of each model when one exists, because the full models are too heavy for tabletop AR on a headset or phone. A wreck at table size shows no visible difference.
@@ -103,7 +107,6 @@ gltf-transform draco e.glb Model-AR.glb
 ```
 
 Check that the copy's bounding box matches the full model's to within a few millimetres: the viewer centres the model on it, and the wreck extras (markers, reconstruction) are placed in the file's own coordinates. Use Draco rather than Meshopt, which quantises positions behind a node transform.
-
 
 ## Deploying the Worker
 

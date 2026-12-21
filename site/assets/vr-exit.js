@@ -1,14 +1,13 @@
 // An "Exit VR" button on the right wrist, for every model, in VR and AR.
-// Look at it for a moment, or touch it with the left controller, and the
-// session ends. (The headset's own menu button still works too.)
+// Look at it for a moment and the session ends. (The headset's own menu
+// button still works too.) There's no touch trigger: people passing the
+// headset around often hold both controllers together, which could set it off.
 
 import * as THREE from 'three';
 
 const GAZE_ANGLE = THREE.MathUtils.degToRad(7);
 const GAZE_RANGE = 0.8;      // metres: only when the wrist is raised to look at
-const GAZE_SECONDS = 1.5;
-const TOUCH_DISTANCE = 0.1;  // metres from the left controller's grip
-const TOUCH_SECONDS = 0.8;
+const GAZE_SECONDS = 2;
 
 export function addVrExit(viewer) {
     const below = viewer.belowViewer;
@@ -37,7 +36,6 @@ export function addVrExit(viewer) {
     const eye = new THREE.Vector3();
     const forward = new THREE.Vector3();
     const target = new THREE.Vector3();
-    const other = new THREE.Vector3();
     const rigQuaternion = new THREE.Quaternion();
 
     below.on('before-render', (deltaTime) => {
@@ -64,16 +62,13 @@ export function addVrExit(viewer) {
         const toButton = target.clone().sub(eye);
         const looking = toButton.length() < GAZE_RANGE && forward.angleTo(toButton) < GAZE_ANGLE;
 
-        const left = gripFor('left');
-        if (left && !left.parent) below.sceneManager.scene.add(left);
-        const touching = left ? left.getWorldPosition(other).distanceTo(target) < TOUCH_DISTANCE : false;
-
         const dt = Math.min(deltaTime || 0.016, 0.1);
-        const need = touching ? TOUCH_SECONDS : GAZE_SECONDS;
-        held = looking || touching ? held + dt / need : Math.max(0, held - dt * 2);
+        held = looking ? held + dt / GAZE_SECONDS : Math.max(0, held - dt * 2);
         button.draw(Math.min(1, held), below.arManager?.isARPresenting ? 'EXIT AR' : 'EXIT VR');
         if (held >= 1) {
             ended = true;
+            // A chosen exit, so xr-handover.js doesn't offer "Back into VR".
+            window.dispatchEvent(new Event('soe-xr-exit'));
             renderer.xr.getSession()?.end();
         }
     });
@@ -107,7 +102,7 @@ function makeButton() {
         c.arcTo(4, H - 4, 4, 4, r); c.arcTo(4, 4, W - 4, 4, r); c.closePath();
         c.fillStyle = '#2a0b0b';
         c.fill();
-        // Progress fills from the left while you look or touch.
+        // Progress fills from the left while you look at it.
         if (progress > 0) {
             c.save(); c.clip();
             c.fillStyle = '#b3261e';
@@ -124,7 +119,7 @@ function makeButton() {
         c.fillText(label, W / 2, H / 2 - 10);
         c.font = '500 26px -apple-system, "Segoe UI", Roboto, sans-serif';
         c.fillStyle = '#ffd0cb';
-        c.fillText('look here or touch', W / 2, H - 30);
+        c.fillText('look here to leave', W / 2, H - 30);
         texture.needsUpdate = true;
     };
     draw(0);

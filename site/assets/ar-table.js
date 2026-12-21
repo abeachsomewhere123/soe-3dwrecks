@@ -38,6 +38,8 @@ if (navigator.xr?.requestSession && !navigator.xr.requestSession.__withTables) {
             const optional = new Set(init.optionalFeatures || []);
             optional.add('hit-test');
             optional.add('plane-detection');
+            // Pin the placed wreck to the room (see trackAnchor below).
+            optional.add('anchors');
             init = { ...init, optionalFeatures: [...optional] };
         }
         return requestSession(mode, init);
@@ -77,7 +79,7 @@ export function addArTablePlacement(viewer) {
         // Switching wrecks mid-session: put the new one where the old one was.
         if (placed && ar()?.isARPresenting) {
             setTimeout(() => {
-                if (placed.table) placeOnTable(placed.table, placed.yaw);
+                if (placed.table) placeOnTable(placed.table, placed.yaw + placed.yawOffset);
                 else applyPlacement();
             }, 0);
         }
@@ -85,7 +87,10 @@ export function addArTablePlacement(viewer) {
 
     below.on('ar-session-start', () => {
         session = renderer.xr.getSession();
+        dropAnchor();
         placed = null;
+        // Without anchors, follow the headset's own report of a moved origin.
+        renderer.xr.getReferenceSpace()?.addEventListener?.('reset', onSpaceReset);
         footprint = null;
         floorY = null;
         hint.visible = true;
@@ -95,6 +100,7 @@ export function addArTablePlacement(viewer) {
     });
 
     below.on('ar-session-end', () => {
+        dropAnchor();
         for (const source of hitTestSources.values()) source.cancel?.();
         hitTestSources.clear();
         for (const plane of [...tables.keys()]) removeTable(plane);
@@ -123,6 +129,7 @@ export function addArTablePlacement(viewer) {
         const space = renderer.xr.getReferenceSpace();
 
         updateTables(frame, space);
+        trackAnchor(frame, space);
 
         let hintController = null;
         for (const c of controllers) {
@@ -335,8 +342,7 @@ export function addArTablePlacement(viewer) {
         }
 
         const anchor = new THREE.Vector3(table.centre.x, 0, table.centre.y).applyMatrix4(table.matrix);
-        placed = { anchor, yaw, scale, table };
-        applyPlacement();
+        setPlaced({ anchor, yaw, scale, table });
     }
 
     function placeOnSurface(point, rayDirection) {
@@ -348,7 +354,72 @@ export function addArTablePlacement(viewer) {
         const yaw = box.size.x >= box.size.z
             ? Math.atan2(-across.z, across.x)
             : Math.atan2(across.x, across.z);
-        placed = { anchor: point.clone(), yaw, scale, table: null };
+        setPlaced({ anchor: point.clone(), yaw, scale, table: null });
+    }
+
+    // ── Staying on the table ───────────────────────────────────────────
+    //
+    // The placement is in the session's 'local' space, whose origin is where
+    // the headset was when AR started. Taking a Quest off and putting it back
+    // on can move that origin, and the wreck would move with it. So each
+    // placement gets a WebXR anchor, a point the headset keeps fixed in the
+    // room, and every frame the wreck follows it: its position, and any turn
+    // of the space since the anchor was made.
+
+    function setPlaced(next) {
+        dropAnchor();
+        placed = { ...next, yawOffset: 0, xrAnchor: null, anchorYaw: null, wantsAnchor: true };
+        applyPlacement();
+    }
+
+    function dropAnchor() {
+        try { placed?.xrAnchor?.delete?.(); } catch { /* already gone with the session */ }
+        if (placed) placed.xrAnchor = null;
+    }
+
+    const anchorQuaternion = new THREE.Quaternion();
+    const anchorEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+    function trackAnchor(frame, space) {
+        if (!placed) return;
+        if (placed.wantsAnchor) {
+            placed.wantsAnchor = false;
+            if (!frame.createAnchor || typeof XRRigidTransform !== 'function') return;
+            const owner = placed;
+            const { x, y, z } = owner.anchor;
+            frame.createAnchor(new XRRigidTransform({ x, y, z }), space)
+                .then((xrAnchor) => {
+                    if (placed === owner && session) owner.xrAnchor = xrAnchor;
+                    else xrAnchor.delete?.();
+                })
+                .catch(() => { /* no anchors here: the reset event is the fallback */ });
+            return;
+        }
+        if (!placed.xrAnchor) return;
+        const pose = frame.getPose(placed.xrAnchor.anchorSpace, space);
+        if (!pose) return; // not tracked this frame (headset waking): stay put
+        const { position: p, orientation: o } = pose.transform;
+        anchorEuler.setFromQuaternion(anchorQuaternion.set(o.x, o.y, o.z, o.w), 'YXZ');
+        if (placed.anchorYaw === null) placed.anchorYaw = anchorEuler.y;
+        const yawOffset = anchorEuler.y - placed.anchorYaw;
+        const moved = placed.anchor.distanceToSquared(p) > 1e-8 || Math.abs(yawOffset - placed.yawOffset) > 1e-5;
+        if (!moved) return;
+        placed.anchor.set(p.x, p.y, p.z);
+        placed.yawOffset = yawOffset;
+        applyPlacement();
+    }
+
+    // XRReferenceSpace 'reset': the origin moved. transform is the new origin
+    // in the old space's coordinates, so old points map into the new space by
+    // its inverse. Only needed without an anchor, and only when the headset
+    // says how far it moved.
+    function onSpaceReset(event) {
+        if (!placed || placed.xrAnchor || !event.transform) return;
+        const inverse = new THREE.Matrix4().fromArray(event.transform.inverse.matrix);
+        placed.anchor.applyMatrix4(inverse);
+        const q = event.transform.inverse.orientation;
+        anchorEuler.setFromQuaternion(anchorQuaternion.set(q.x, q.y, q.z, q.w), 'YXZ');
+        placed.yawOffset += anchorEuler.y;
         applyPlacement();
     }
 
@@ -358,7 +429,8 @@ export function addArTablePlacement(viewer) {
         const group = ar()?.modelGroup;
         const box = measure();
         if (!group || !box || !placed) return;
-        const { anchor, yaw, scale } = placed;
+        const { anchor, scale } = placed;
+        const yaw = placed.yaw + placed.yawOffset;
         const middle = new THREE.Vector3(box.centre.x, 0, box.centre.z)
             .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
             .multiplyScalar(scale);
