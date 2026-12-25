@@ -16,7 +16,7 @@
     }
     </script>
     <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2/belowjs.css">
-    <link rel="stylesheet" href="/assets/viewer.css">
+    <link rel="stylesheet" href="/assets/viewer.css?v=9bbc2cf8">
 
     <style>
         :root {
@@ -187,6 +187,10 @@
             .tn-note { display: none; }
             .tn-label { bottom: 70px; }
         }
+        /* viewer.css moves All wrecks to the top on phones; the title is there on this page. */
+        @media (max-width: 640px), (max-height: 500px) {
+            .soe-back { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; height: auto; padding: 8px 14px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
@@ -236,8 +240,8 @@
         import { ModelViewer } from 'belowjs';
         import { addBackLink } from '/assets/xr-prompt.js';
         import { fitStartViewToScreen } from '/assets/fit-view.js';
-        import { addUnderwater } from '/assets/underwater.js?v=8bfe6ef1';
-        import { addWreckExtras } from '/assets/wreck-extras.js?v=84baac3b';
+        import { addUnderwater } from '/assets/underwater.js?v=0ca3a10c';
+        import { addWreckExtras } from '/assets/wreck-extras.js?v=6dcb5357';
         import { addVrStarts } from '/assets/xr-start.js';
         import { addVrExit } from '/assets/vr-exit.js?v=2';
         import { addXrHandover } from '/assets/xr-handover.js';

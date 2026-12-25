@@ -18,16 +18,18 @@ const WATER_ABOVE = '#0c3a55';  // looking straight up
 const SAND = '#b3a57c';
 const DIVE_WATER = '#041729';   // BelowJS's dive fog colour
 
-// Exponential fog density. 0.017 leaves 11% haze at 20 m, 37% at 40 m and
+// VR's exponential fog density. 0.017 leaves 11% haze at 20 m, 37% at 40 m and
 // little but water past 80 m.
 const FOG_DENSITY = 0.017;
 
-// However far the camera is pulled back, keep the wreck at the orbit
-// centre at most this hazy, so a phone's backed-off start view (fit-view.js)
-// still shows it.
-const MAX_HAZE_AT_TARGET = 0.6;
+// In the browser there is no haze on the wreck: the fog only starts this far
+// beyond the orbit centre and thickens over FOG_SPAN, so the scan shows its
+// true colours and only the distant seabed melts into the water. VR keeps
+// the exponential fog above, for the feel of being in the water.
+const CLEAR_BEYOND_TARGET = 80; // metres
+const FOG_SPAN = 700;           // metres from clear to all water
 
-const SEABED_SIZE = 4000;  // metres across; the fog hides the edge
+const SEABED_SIZE = 4000;  // metres across; the fog hides the edge (2 km away, past FOG_SPAN)
 const SAND_TILE = 6;       // metres per repeat of the sand texture
 
 const SNOW_COUNT = 1400;
@@ -40,6 +42,7 @@ export function addUnderwater(viewer) {
 
     const water = new THREE.Color(WATER);
     const fog = new THREE.FogExp2(water.getHex(), FOG_DENSITY);
+    const farFog = new THREE.Fog(water.getHex(), 200, 900);
     const background = makeWaterBackground();
     const diveBackground = new THREE.Color(DIVE_WATER);
 
@@ -115,7 +118,6 @@ export function addUnderwater(viewer) {
         }
 
         if (scene.background !== background) scene.background = background;
-        if (scene.fog !== fog) scene.fog = fog;
 
         // In VR three copies the headset pose into this camera, inside the
         // BelowJS rig. renderer.xr.getCamera() is still the pose in the room
@@ -124,13 +126,15 @@ export function addUnderwater(viewer) {
         camera.getWorldPosition(cameraPosition);
 
         const controls = below.cameraManager.getControls?.();
-        let density = FOG_DENSITY;
-        if (controls?.target && !renderer.xr.isPresenting) {
-            const distance = cameraPosition.distanceTo(controls.target);
-            const clearest = Math.sqrt(-Math.log(1 - MAX_HAZE_AT_TARGET)) / Math.max(distance, 1);
-            density = Math.min(FOG_DENSITY, clearest);
+        const density = FOG_DENSITY;
+        if (renderer.xr.isPresenting) {
+            if (scene.fog !== fog) scene.fog = fog;
+        } else {
+            if (scene.fog !== farFog) scene.fog = farFog;
+            const distance = controls?.target ? cameraPosition.distanceTo(controls.target) : 0;
+            farFog.near = distance + CLEAR_BEYOND_TARGET;
+            farFog.far = farFog.near + FOG_SPAN;
         }
-        fog.density = density;
 
         const u = snow.material.uniforms;
         u.uCamera.value.copy(cameraPosition);

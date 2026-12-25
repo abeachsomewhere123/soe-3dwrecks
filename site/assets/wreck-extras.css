@@ -169,10 +169,20 @@
 .wx-card__text { margin: 0 0 8px; }
 .wx-card__source { margin: 0; font-size: 0.74rem; color: #7fa3ba; }
 
-@media (max-width: 640px) {
-    .wx-panel { left: 10px; bottom: 58px; width: calc(100% - 20px); max-width: 300px; max-height: 50%; }
-    /* Over the BelowJS buttons until closed, clear of the All wrecks link. */
-    .wx-card { left: 10px; right: 10px; top: auto; bottom: 58px; width: auto; max-height: 62%; z-index: 1001; }
+/* Phones, either way up: bottom left (viewer.css has the rest
+   of the phone layout). The card sits over the bottom of the screen until closed. */
+@media (max-width: 640px), (max-height: 500px) {
+    .wx-panel {
+        left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom));
+        width: min(340px, calc(100% - 20px)); max-width: none;
+        max-height: calc(100% - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    .wx-panel__toggle { padding: 10px 14px; font-size: 14px; }
+    .wx-card {
+        left: auto; right: calc(10px + env(safe-area-inset-right)); top: auto;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        width: min(420px, calc(100% - 20px)); max-height: calc(100% - 70px); z-index: 1001;
+    }
 }
 
 .wx-panel__inside {

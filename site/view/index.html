@@ -19,8 +19,8 @@
     </script>
     <!-- three.js and BelowJS are served from /vendor/ (BelowJS built from abeachsomewhere123/belowjs 0983acf). -->
     <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2/belowjs.css">
-    <link rel="stylesheet" href="/assets/viewer.css">
-    <link rel="stylesheet" href="/assets/wreck-extras.css?v=cac290bd">
+    <link rel="stylesheet" href="/assets/viewer.css?v=9bbc2cf8">
+    <link rel="stylesheet" href="/assets/wreck-extras.css?v=f5db9d96">
 
     <style>
         html, body {
@@ -35,8 +35,7 @@
 
         #viewer { position: fixed; inset: 0; z-index: 0; }
 
-        /* Survey only: no Survey/Dive switch. */
-        .dive-mode-toggle-container, #modeToggleContainer { display: none !important; }
+        /* Survey only: the Survey/Dive switch is hidden in /assets/viewer.css. */
 
         /* SOE logo beside the name in the info panel. The logo is black on
            transparent, so it is inverted to white for the dark panel. */
@@ -110,8 +109,8 @@
         import { addBackLink, showXrPrompt } from '/assets/xr-prompt.js';
         import { fitStartViewToScreen } from '/assets/fit-view.js';
         import { addVrStarts } from '/assets/xr-start.js';
-        import { addUnderwater } from '/assets/underwater.js?v=8bfe6ef1';
-        import { addWreckExtras } from '/assets/wreck-extras.js?v=84baac3b';
+        import { addUnderwater } from '/assets/underwater.js?v=0ca3a10c';
+        import { addWreckExtras } from '/assets/wreck-extras.js?v=6dcb5357';
         import { addVrExit } from '/assets/vr-exit.js?v=2';
         import { addXrHandover } from '/assets/xr-handover.js';
 

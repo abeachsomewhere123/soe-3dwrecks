@@ -1,9 +1,56 @@
+/* No Survey/Dive switch on any page. In browsers that can do VR, BelowJS's
+   comfort button injects "#modeToggleContainer { display: flex !important }",
+   which beat a plain id rule, so these selectors are more specific. The comfort
+   button lives in the same container and stays (hidden on phones below). */
+.model-selector #modeToggleContainer .semantic-toggle,
+.below-ui-root .dive-mode-toggle-container { display: none !important; }
+
 /* Phone-sized screens, either way up: keep the wreck clear of the UI. */
-@media (max-width: 600px), (max-height: 500px) {
-    /* Title only, smaller. The how-to lines take a third of the screen. */
-    .info-panel { padding: 10px 14px !important; }
-    .info-panel__title { font-size: 0.85rem !important; margin: 0 !important; }
-    .info-panel__controls { display: none !important; }
+/* Top row: All wrecks on the left, the wreck picker on the right with the
+   screenshot and fullscreen buttons tucked under it. Bottom row: Explore the
+   wreck on the left. The middle is left to the wreck. */
+@media (max-width: 640px), (max-height: 500px) {
+    /* The SOE title panel takes a third of a phone held sideways. */
+    .info-panel { display: none !important; }
+    /* Only the comfort button is left in here, and it is hidden on phones. */
+    .model-selector #modeToggleContainer { display: none !important; }
+
+    .soe-back {
+        top: calc(10px + env(safe-area-inset-top)); bottom: auto;
+        left: calc(10px + env(safe-area-inset-left));
+        display: inline-flex; align-items: center; box-sizing: border-box;
+        height: 38px; padding: 0 14px; font-size: 14px;
+    }
+
+    .model-selector {
+        top: calc(10px + env(safe-area-inset-top)) !important;
+        right: calc(10px + env(safe-area-inset-right)) !important;
+        padding: 0 !important; gap: 0 !important; min-width: 0 !important;
+        border-radius: 19px !important; transform: none !important;
+        background: rgba(10, 25, 40, 0.75) !important;
+        border: 1px solid rgba(127, 163, 186, 0.25) !important;
+        box-shadow: none !important;
+    }
+    .model-selector__dropdown {
+        box-sizing: border-box; height: 36px; min-width: 0 !important; max-width: 52vw;
+        padding: 0 34px 0 14px !important; border: 0 !important; border-radius: 18px !important;
+        font-size: 15px !important; font-weight: 600 !important; color: #ffffff !important;
+        background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239fc4da' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center / 11px !important;
+        box-shadow: none !important; transform: none !important;
+    }
+
+    .screenshot-button,
+    .fullscreen-button {
+        top: calc(56px + env(safe-area-inset-top)) !important; bottom: auto !important;
+        width: 38px !important; height: 38px !important;
+        background: rgba(10, 25, 40, 0.75) !important;
+        border: 1px solid rgba(127, 163, 186, 0.25) !important;
+    }
+    .fullscreen-button { right: calc(10px + env(safe-area-inset-right)) !important; }
+    .screenshot-button { right: calc(56px + env(safe-area-inset-right)) !important; }
+
+    /* No measuring on phones: too fiddly with a finger, and it frees the bottom row. */
+    .measurement-panel { display: none !important; }
 
     /* Phone VR needs a Cardboard-style viewer; hide the button and the comfort
        icon. The VR headset link from the front page still works: its prompt
