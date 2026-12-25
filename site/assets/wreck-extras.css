@@ -169,12 +169,12 @@
 .wx-card__text { margin: 0 0 8px; }
 .wx-card__source { margin: 0; font-size: 0.74rem; color: #7fa3ba; }
 
-/* Phones, either way up: bottom left, beside Measure (viewer.css has the rest
+/* Phones, either way up: bottom left (viewer.css has the rest
    of the phone layout). The card sits over the bottom of the screen until closed. */
 @media (max-width: 640px), (max-height: 500px) {
     .wx-panel {
         left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom));
-        width: min(300px, calc(100% - 150px)); max-width: none;
+        width: min(340px, calc(100% - 20px)); max-width: none;
         max-height: calc(100% - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     }
     .wx-panel__toggle { padding: 10px 14px; font-size: 14px; }

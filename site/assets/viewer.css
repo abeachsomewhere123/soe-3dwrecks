@@ -8,7 +8,7 @@
 /* Phone-sized screens, either way up: keep the wreck clear of the UI. */
 /* Top row: All wrecks on the left, the wreck picker on the right with the
    screenshot and fullscreen buttons tucked under it. Bottom row: Explore the
-   wreck on the left, Measure on the right. The middle is left to the wreck. */
+   wreck on the left. The middle is left to the wreck. */
 @media (max-width: 640px), (max-height: 500px) {
     /* The SOE title panel takes a third of a phone held sideways. */
     .info-panel { display: none !important; }
@@ -49,15 +49,8 @@
     .fullscreen-button { right: calc(10px + env(safe-area-inset-right)) !important; }
     .screenshot-button { right: calc(56px + env(safe-area-inset-right)) !important; }
 
-    .measurement-panel {
-        bottom: calc(10px + env(safe-area-inset-bottom)) !important;
-        right: calc(10px + env(safe-area-inset-right)) !important;
-        min-height: 38px; box-sizing: border-box; padding: 9px 14px !important;
-        background: rgba(10, 25, 40, 0.75) !important;
-        border: 1px solid rgba(127, 163, 186, 0.25) !important;
-    }
-    .measurement-panel.disabled .measurement-panel-hint { display: none; }
-    .measurement-status-primary { font-size: 13px; letter-spacing: 0.06em; }
+    /* No measuring on phones: too fiddly with a finger, and it frees the bottom row. */
+    .measurement-panel { display: none !important; }
 
     /* Phone VR needs a Cardboard-style viewer; hide the button and the comfort
        icon. The VR headset link from the front page still works: its prompt
