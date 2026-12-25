@@ -1,3 +1,10 @@
+/* No Survey/Dive switch on any page. In browsers that can do VR, BelowJS's
+   comfort button injects "#modeToggleContainer { display: flex !important }",
+   which beat a plain id rule, so these selectors are more specific. The comfort
+   button lives in the same container and stays (hidden on phones below). */
+.model-selector #modeToggleContainer .semantic-toggle,
+.below-ui-root .dive-mode-toggle-container { display: none !important; }
+
 /* Phone-sized screens, either way up: keep the wreck clear of the UI. */
 /* Top row: All wrecks on the left, the wreck picker on the right with the
    screenshot and fullscreen buttons tucked under it. Bottom row: Explore the
@@ -5,6 +12,8 @@
 @media (max-width: 640px), (max-height: 500px) {
     /* The SOE title panel takes a third of a phone held sideways. */
     .info-panel { display: none !important; }
+    /* Only the comfort button is left in here, and it is hidden on phones. */
+    .model-selector #modeToggleContainer { display: none !important; }
 
     .soe-back {
         top: calc(10px + env(safe-area-inset-top)); bottom: auto;
