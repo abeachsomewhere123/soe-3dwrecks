@@ -18,6 +18,8 @@
 import * as THREE from 'three';
 import { fitSeabed } from '/assets/level.js';
 
+// Phones either way up (matches the layout in viewer.css and wreck-extras.css).
+const PHONE = '(max-width: 640px), (max-height: 500px)';
 const DATA_URL = (key) => `/assets/wrecks/${encodeURIComponent(key)}.json`;
 
 const MARKER_SIZE = 0.8;          // metres across, at least, in VR
@@ -226,12 +228,12 @@ export function addWreckExtras(viewer, options = {}) {
         // Markers on the reconstruction fade it in so there is something to see.
         if (poi.reveal && blendTarget < 1) blendTarget = 1;
         if (poi.action === 'inside') {
-            if (window.matchMedia('(max-width: 640px)').matches) ui.collapse();
+            if (window.matchMedia(PHONE).matches) ui.collapse();
             stepInside();
             return;
         }
         // Phones have room for the card or the list, not both.
-        if (window.matchMedia('(max-width: 640px)').matches) ui.collapse();
+        if (window.matchMedia(PHONE).matches) ui.collapse();
         // Fly the orbit camera to look at the marker from where it is now,
         // closing in to about 12 m.
         const camera = below.cameraManager.camera;
@@ -3023,7 +3025,7 @@ function makeDesktopUi(parent) {
         toggle.setAttribute('aria-expanded', String(open));
     });
     // Start collapsed on small screens.
-    if (window.matchMedia('(max-width: 640px)').matches) {
+    if (window.matchMedia(PHONE).matches) {
         panel.classList.add('is-collapsed');
         toggle.setAttribute('aria-expanded', 'false');
     }
