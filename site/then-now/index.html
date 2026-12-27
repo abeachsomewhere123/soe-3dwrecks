@@ -272,10 +272,7 @@
                     return r.ok && !!(await r.json()).ghost;
                 } catch { return false; }
             };
-            // Old links to the wreck before it was renamed still open it.
-            const ALIASES = { batman: 'wareatea' };
-            const asked = new URLSearchParams(location.search).get('model');
-            const requested = ALIASES[asked] && !models[asked] ? ALIASES[asked] : asked;
+            const requested = new URLSearchParams(location.search).get('model');
             let key = null;
             for (const k of [requested, 'euro', ...keys].filter(Boolean)) {
                 if (models[k] && await hasReconstruction(k)) { key = k; break; }
