@@ -14,7 +14,19 @@ export function fitStartViewToScreen(viewer) {
         const camera = cameraManager?.getCamera?.();
         const controls = cameraManager?.getControls?.();
         if (!camera || !controls || !camera.aspect) return;
-        if (!viewer.config.models[viewer.currentModelKey]?.initialPositions?.desktop) return;
+        const starts = viewer.config.models[viewer.currentModelKey]?.initialPositions;
+        if (!starts?.desktop) return;
+
+        // A model can set its own start for portrait screens (`phone` in
+        // metadata.json, same shape as `desktop`). Used as given, not stretched.
+        if (starts.phone && camera.aspect < 1) {
+            const { camera: c, target: t } = starts.phone;
+            camera.position.set(c.x, c.y, c.z);
+            controls.target.set(t.x, t.y, t.z);
+            controls.maxDistance = Math.max(controls.maxDistance, camera.position.distanceTo(controls.target) * 1.5);
+            controls.update();
+            return;
+        }
 
         const stretch = DESIGN_ASPECT / camera.aspect;
         if (stretch <= 1) return;
