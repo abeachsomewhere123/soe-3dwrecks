@@ -9,7 +9,7 @@ and new cached files.
 | --- | --- | --- | --- |
 | `three/0.179.1/` | three.js (`three.module.js` imports `three.core.js`) | npm `three@0.179.1`, `build/` | MIT |
 | `belowjs/1.9.1-soe.2/` | BelowJS build (JS and CSS) | `abeachsomewhere123/belowjs` (our fork of BelowJS 1.9.1), branch `claude/upbeat-volta-1lk76n` at commit 6138a8e, `dist/` | GPL-3.0-or-later |
-| `belowjs/1.9.1-soe.2-dev.8a14ea4/` | BelowJS test build with look-and-pinch movement, used only by `/lab/pinch/` | `abeachsomewhere123/SOE-Belowjs`, branch `feature/vision-pro-experimental` at commit 8a14ea4, `dist/` | GPL-3.0-or-later |
+| `belowjs/1.9.1-soe.2-dev.1bd3d8c/` | BelowJS test build with look-and-pinch movement, used only by `/lab/pinch/` | `abeachsomewhere123/SOE-Belowjs`, branch `feature/vision-pro-experimental` at commit 1bd3d8c, `dist/` | GPL-3.0-or-later |
 | `below-assets/three/basis/` | KTX2 / Basis transcoder (the scans use KTX2 textures) | npm `three@0.179.1`, `examples/jsm/libs/basis/` | Apache-2.0 |
 | `below-assets/draco/1.5.6/` | Draco mesh decoder | npm `three@0.179.1`, `examples/jsm/libs/draco/gltf/` | Apache-2.0 |
 | `below-assets/webxr-input-profiles/assets/1.0/profiles/` | VR controller models: Meta Quest (Touch, Touch Plus, Touch Pro) and the generic fallbacks | npm `@webxr-input-profiles/assets@1.0.20`, `dist/profiles/` (a subset; `profilesList.json` lists only these, so other headsets fall back to the generic controller) | MIT (see `LICENSE.md`) |
