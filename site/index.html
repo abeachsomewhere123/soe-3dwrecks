@@ -6,6 +6,12 @@
     <title>3D Wrecks · Southern Ocean Exploration</title>
     <meta name="description" content="Photogrammetry models of shipwrecks dived by Southern Ocean Exploration. Explore them in your browser, in a VR headset, or in AR.">
     <meta name="theme-color" content="#001122">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="SOE Wrecks">
 
     <script>
         // Old share links pointed at /?model=… when the viewer lived here.
@@ -190,6 +196,9 @@
     </div>
 
     <script type="module">
+        // Phones and tablets go full screen on the first tap (see the module).
+        import { autoFullscreen } from '/assets/auto-fullscreen.js';
+        autoFullscreen();
         // Same model list the viewers use. Fallback if the custom domain fails:
         // https://shipwreck-models.abeachsomewhere.workers.dev
         // Off the live site (the dev site and local testing) the list comes from

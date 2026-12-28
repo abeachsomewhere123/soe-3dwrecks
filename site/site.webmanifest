@@ -1,0 +1,17 @@
+{
+  "name": "Southern Ocean Exploration 3D Wrecks",
+  "short_name": "SOE Wrecks",
+  "description": "Photogrammetry models of shipwrecks dived by Southern Ocean Exploration.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#001122",
+  "theme_color": "#001122",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

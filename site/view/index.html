@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shipwreck Viewer</title>
     <meta name="theme-color" content="#001122">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="SOE Wrecks">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -89,6 +92,9 @@
     <div id="status"><h1>Loading models</h1></div>
 
     <script type="module">
+        // Phones and tablets go full screen on the first tap (see the module).
+        import { autoFullscreen } from '/assets/auto-fullscreen.js';
+        autoFullscreen();
         // ────────────────────────────────────────────────────────────────
         // The address of your Cloudflare Worker — the thing that reports
         // what's in the bucket. The Worker also serves the model files from

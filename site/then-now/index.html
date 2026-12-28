@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Then and Now</title>
     <meta name="description" content="Drag the slider to compare the wreck today with a reconstruction of the ship, and spin it to look round.">
     <meta name="theme-color" content="#001122">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SOE Wrecks">
 
     <script type="importmap">
     {
@@ -291,6 +297,9 @@
     <div id="status"><h1>Loading</h1></div>
 
     <script type="module">
+        // Phones and tablets go full screen on the first tap (see the module).
+        import { autoFullscreen } from '/assets/auto-fullscreen.js';
+        autoFullscreen();
         // A cut-down, browser-only page: the wreck as scanned on one side of
         // a slider, the reconstruction on the other, rendered from the same
         // camera so the two halves line up. Drag anywhere else to spin it.
