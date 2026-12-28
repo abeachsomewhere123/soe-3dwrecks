@@ -1,0 +1,99 @@
+{
+ "name": "Batman",
+ "seabedDepth": 45,
+ "seabedDepthNote": "45 m, from SOE's dive on the wreck.",
+ "built": "Armed steam hopper barge, 1883 (Victorian Heritage Register S65)",
+ "pois": [],
+ "ghost": {
+  "label": "Reconstruction, indicative",
+  "sliderLabel": "Reconstruction (indicative)",
+  "keel": [0.4832, -1.5367, 17.519],
+  "forward": [-0.0922, -0.0452, -0.9947],
+  "up": [0.0191, 0.9987, -0.0472],
+  "starboard": [0.9956, -0.0234, -0.0913],
+  "stern": -22.6,
+  "bow": 26.0,
+  "beam": 7.96,
+  "depth": 3.72,
+  "note": "A representation of her as an armed hopper barge of the Victorian colonial navy in the late 1880s, with a 6-inch breech-loading gun on a Vavasseur mounting on the forecastle. The hull is sized from her registered dimensions (153.6 x 26.1 x 12.2 ft) and placed on the scan by her length and boiler. No plans of her are known: the forecastle, single mast, hopper well under an arched gantry and walkway, and the machinery aft with the wheelhouse forward of the funnel follow photographs of her and her identical sister Fawkner. Her colours are not recorded and are a best guess. Positions taken from the photographs are approximate.",
+  "photoSource": "Photographs: Public Record Office Victoria (Fawkner, VPRS 8357); State Library Victoria (Illustrated Australian News, 1885); photographs of Batman and Fawkner and the 2012 survey of the gun mounting, Southern Ocean Exploration. Builder and register: Scottish Built Ships; Parsons and Plunkett (1998).",
+  "hull": {
+   "deckAtSide": 3.72,
+   "bulwark": 1.0,
+   "sheerBow": 0.8,
+   "sheerStern": 0.3,
+   "counter": 1.8,
+   "aperture": 1.2,
+   "counterBottom": 2.7,
+   "bowLength": 0.2,
+   "bowFullness": 1.5,
+   "waterline": 2.5,
+   "propRadius": 1.05,
+   "raised": [
+    { "from": 18.0, "to": 26.0, "height": 1.7, "bulwark": 0.9, "rails": false }
+   ]
+  },
+  "hopperWell": { "from": -4.0, "to": 15.6, "width": 5.6, "coaming": 0.5 },
+  "gantry": {
+   "archFrom": 15.8,
+   "archTo": -3.8,
+   "archRise": 2.55,
+   "walkFrom": 17.8,
+   "walkTo": -8.6,
+   "walkHeight": 2.85
+  },
+  "gun": { "at": 21.8, "train": 0, "length": 4.3, "calibre": 0.152, "elevation": 2, "shield": { "width": 2.4, "height": 1.5 } },
+  "casing": {
+   "from": -19.6,
+   "to": -8.6,
+   "width": 5.4,
+   "height": 2.3,
+   "portholeSpacing": 2.2,
+   "openings": [
+    { "at": -9.2, "type": "door" }
+   ],
+   "skylight": { "from": -18.6, "to": -17.0, "width": 1.4 },
+   "boats": [
+    { "at": -15.6, "length": 5.2, "beam": 1.7, "z": -1.3, "davits": true, "davitHeight": 2.2 }
+   ]
+  },
+  "wheelhouse": { "from": -11.9, "to": -8.8, "width": 3.2, "height": 2.1 },
+  "sidelights": true,
+  "funnel": {
+   "at": -12.7,
+   "radius": 0.82,
+   "height": 12.5,
+   "rake": 2,
+   "guys": [-1.6, 1.6],
+   "guyBand": 0.82,
+   "whistleAt": 0.86
+  },
+  "vents": [
+   { "at": -14.0, "z": -1.6, "height": 2.0, "size": 1.0 },
+   { "at": -14.0, "z": 1.6, "height": 2.0, "size": 1.0 }
+  ],
+  "lifebuoys": [ { "at": -10.6, "height": 1.3 } ],
+  "masts": [
+   {
+    "at": 17.0,
+    "height": 15.5,
+    "rake": 2,
+    "crosstrees": false,
+    "rigging": { "hounds": 0.75, "shrouds": [0.4, 1.4], "forestays": ["stem"], "light": 0.7 }
+   }
+  ],
+  "windlass": { "at": 24.4 },
+  "bitts": [19.0],
+  "quarterBitts": [-21.0],
+  "name": { "text": "BATMAN", "at": 23.6, "height": -0.6 },
+  "colours": {
+   "deckhouse": "#b9b5aa",
+   "funnel": "#232220",
+   "funnelTop": 0.12,
+   "masts": "#3b3128",
+   "canvas": "#d4ccb8",
+   "weathering": 0.35
+  },
+  "anchors": { "at": 24.8, "below": 1.2, "stocked": true }
+ }
+}

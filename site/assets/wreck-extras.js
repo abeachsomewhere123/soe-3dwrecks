@@ -944,6 +944,112 @@ function makeGhost(g, renderer) {
         for (let x = ht.from + 0.6; x < ht.to - 0.3; x += 1.2) box(x - 0.04, x + 0.04, base + hh + 0.08, 0.025, ht.width - 0.05, mats.weatheredTimber);
     }
 
+    // A strip that follows the deck's sheer: point(x, j) for j = 0 and 1.
+    const sheerStrip = (x0, x1, point, material) => {
+        const pos = [], uv = [], idx = [], n = Math.max(2, Math.ceil(Math.abs(x1 - x0) / 0.5));
+        for (let i = 0; i <= n; i++) {
+            const x = x0 + (x1 - x0) * i / n;
+            for (let j = 0; j < 2; j++) { const p = point(x, j); pos.push(...p); uv.push(p[0], p[1] + p[2]); }
+        }
+        for (let i = 0; i < n; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        return addMesh(geo, material, 'given');
+    };
+
+    // Hopper well (hopperWell: from, to, width, coaming): the open well
+    // amidships that took the spoil, emptied through doors in the bottom.
+    // It reads dark from above, inside a coaming that follows the sheer.
+    if (g.hopperWell) {
+        const hp = g.hopperWell, w2 = hp.width / 2, ch = hp.coaming ?? 0.5;
+        sheerStrip(hp.from, hp.to, (x, j) => [x, deck(x) + 0.03, (j ? 1 : -1) * w2], mats.hold);
+        for (const side of [-1, 1]) {
+            for (const off of [0, 0.1]) sheerStrip(hp.from, hp.to, (x, j) => [x, deck(x) - 0.02 + j * (ch + 0.02), side * (w2 + off)], off ? mats.paint : mats.hold);
+            sheerStrip(hp.from, hp.to, (x, j) => [x, deck(x) + ch, side * (w2 + j * 0.1)], mats.paint);
+        }
+        for (const x of [hp.from, hp.to]) {
+            const out = x === hp.from ? -0.1 : 0.1;
+            box(Math.min(x, x + out), Math.max(x, x + out), deck(x) - 0.02, ch + 0.02, hp.width + 0.2, mats.paint);
+        }
+    }
+
+    // Gantry (gantry: archFrom, archTo, archRise, walkFrom, walkTo, walkHeight):
+    // on hopper barges of the period, an arched girder on the centreline
+    // spanning the hopper well, carrying the gear that worked the doors, and
+    // a railed walkway along its top from the forecastle to the bridge.
+    if (g.gantry) {
+        const gt = g.gantry;
+        const a0 = gt.archFrom, a1 = gt.archTo, rise = gt.archRise ?? 2.6, depthOf = gt.archDepth ?? 0.45;
+        const walkY = deck((gt.walkFrom + gt.walkTo) / 2) + (gt.walkHeight ?? 2.8);
+        const archTop = (x) => {
+            if (x <= Math.min(a0, a1) || x >= Math.max(a0, a1)) return null;
+            const u = (x - a0) / (a1 - a0), base = deck(a0) + (deck(a1) - deck(a0)) * u;
+            return base + rise * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));
+        };
+        const arc = (dy) => { const pts = []; for (let k = 0; k <= 48; k++) { const x = a0 + (a1 - a0) * k / 48; pts.push([x, (archTop(x) ?? deck(x)) - dy, 0]); } return pts; };
+        // A plate girder: top and bottom flanges and a web between them.
+        tube(arc(0), 0.09, mats.blackSteel, 96);
+        tube(arc(depthOf), 0.07, mats.blackSteel, 96);
+        for (const side of [-1, 1]) sheerStrip(a0, a1, (x, j) => [x, (archTop(x) ?? deck(x)) - (j ? 0 : depthOf), side * 0.04], mats.blackSteel);
+        // The walkway: planks on cross beams, a rail each side.
+        const ww = gt.walkWidth ?? 0.9;
+        box(gt.walkTo, gt.walkFrom, walkY, 0.06, ww, mats.weatheredTimber);
+        for (const side of [-1, 1]) {
+            const z = side * (ww / 2);
+            bar([gt.walkFrom, walkY + 1.05, z], [gt.walkTo, walkY + 1.05, z], 0.025, mats.blackSteel, 6);
+            bar([gt.walkFrom, walkY + 0.55, z], [gt.walkTo, walkY + 0.55, z], 0.016, mats.blackSteel, 4);
+            for (let x = gt.walkTo; x <= gt.walkFrom + 0.01; x += 0.9) bar([x, walkY, z], [x, walkY + 1.07, z], 0.018, mats.blackSteel, 4);
+        }
+        // Posts down to the arch where it is below, otherwise to the deck.
+        const step = gt.postSpacing ?? 2.4, n = Math.round((gt.walkFrom - gt.walkTo) / step);
+        for (let i = 0; i <= n; i++) {
+            const x = gt.walkTo + (gt.walkFrom - gt.walkTo) * i / n, foot = archTop(x) ?? deck(x);
+            box(x - 0.08, x + 0.08, walkY - 0.18, 0.18, ww + 0.1, mats.blackSteel);
+            if (walkY - foot > 0.25) bar([x, foot, 0], [x, walkY - 0.18, 0], 0.07, mats.blackSteel, 8);
+        }
+    }
+
+    // A breech-loading gun on a Vavasseur mounting (gun: at, z, train,
+    // length, calibre, shield): a ring base bolted to the deck, a turntable
+    // carrying two side cheeks with the inclined slide, and the gun on its
+    // carriage. Trained ahead unless the data says otherwise.
+    if (g.gun) {
+        const gn = g.gun, gx = gn.at, gz = gn.z ?? 0, gy = deck(gx), train = THREE.MathUtils.degToRad(gn.train ?? 0);
+        const len = gn.length ?? 4.3, bore = (gn.calibre ?? 0.152) / 2, axis = gn.height ?? 1.45;
+        const put = (geo, material) => addMesh(geo.rotateY(train).translate(gx, gy, gz), material);
+        put(new THREE.CylinderGeometry(1.25, 1.3, 0.22, 32).translate(0, 0.11, 0), mats.blackSteel);   // ring base
+        for (let k = 0; k < 16; k++) {
+            const a = (k / 16) * Math.PI * 2;
+            put(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 8).translate(Math.cos(a) * 1.15, 0.26, Math.sin(a) * 1.15), mats.iron);
+        }
+        put(new THREE.CylinderGeometry(1.05, 1.05, 0.2, 32).translate(0, 0.32, 0), mats.gunMetal);    // turntable
+        // Side cheeks: the slide rises towards the rear.
+        for (const side of [-1, 1]) {
+            const shape = new THREE.Shape([new THREE.Vector2(-1.0, 0), new THREE.Vector2(0.9, 0), new THREE.Vector2(0.75, axis - 0.15), new THREE.Vector2(-0.7, axis + 0.15), new THREE.Vector2(-1.0, axis - 0.25)]);
+            const cheek = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false }).translate(0, 0.42, side * 0.42 - 0.04);
+            put(cheek, mats.gunMetal);
+        }
+        put(new THREE.BoxGeometry(1.9, 0.12, 0.9).translate(-0.05, 0.48, 0), mats.gunMetal);
+        // Barrel: a tapered chase, a reinforce over the breech and a swell at the muzzle.
+        const tilt = THREE.MathUtils.degToRad(gn.elevation ?? 2);
+        const barrelGeo = (geo) => geo.rotateZ(-Math.PI / 2).rotateZ(tilt).translate(-0.3, 0.42 + axis, 0);
+        const muzzle = len * 0.68, breech = -len * 0.32;
+        put(barrelGeo(new THREE.CylinderGeometry(bore * 1.7, bore * 2.4, muzzle - 0.2, 24).translate(0, (muzzle - 0.2) / 2 + 0.2, 0)), mats.gunMetal);
+        put(barrelGeo(new THREE.CylinderGeometry(bore * 3.2, bore * 3.2, 0.2 - breech, 24).translate(0, (breech + 0.2) / 2, 0)), mats.gunMetal);
+        put(barrelGeo(new THREE.CylinderGeometry(bore * 2.05, bore * 1.75, 0.35, 24).translate(0, muzzle - 0.17, 0)), mats.gunMetal);
+        put(barrelGeo(new THREE.CylinderGeometry(bore * 2.6, bore * 2.6, 0.14, 24).translate(0, breech - 0.04, 0)), mats.blackSteel);   // breech screw carrier
+        put(new THREE.CylinderGeometry(0.11, 0.11, 0.98, 12).rotateX(Math.PI / 2).translate(-0.3, 0.42 + axis, 0), mats.blackSteel);   // trunnions
+        if (gn.shield) {
+            // A shield of curved plate across the front, with a roof plate.
+            const sw = gn.shield.width ?? 2.4, sh = gn.shield.height ?? 1.7;
+            const plate = new THREE.CylinderGeometry(2.2, 2.2, sh, 24, 1, true, Math.PI / 2 - sw / 4.4, sw / 2.2).translate(-1.55, 0.6 + sh / 2, 0);
+            put(plate, mats.gunMetal);
+            put(new THREE.CylinderGeometry(2.2, 2.2, 0.05, 24, 1, false, Math.PI / 2 - sw / 4.4, sw / 2.2).translate(-1.55, 0.6 + sh, 0), mats.gunMetal);
+        }
+    }
+
     // Engine and boiler casing, with the wheelhouse on its forward end.
     let casingTop = deckSide;
     if (g.casing) {
@@ -1636,6 +1742,9 @@ function shipMaterials(waterline, colours = {}, nameText = 'EURO') {
         name: standard({ map: drawName(nameText), alphaTest: 0.3, roughness: 0.6, metalness: 0 }),
         darkTimber: standard({ map: texture(timber, 1 / 2, 1 / 2), color: '#7a5a44', roughness: 0.4, metalness: 0 }),
         iron: standard({ color: '#2c3a30', roughness: 0.5, metalness: 0.35 }),
+        // The inside of a hopper well, and a gun's barrel and mounting.
+        hold: standard({ color: '#1b1a17', roughness: 0.95, metalness: 0 }),
+        gunMetal: standard({ map: texture(rustyBlack, 1 / 2, 1 / 2), color: '#7d8278', roughness: 0.4, metalness: 0.6 }),
         red: standard({ color: '#8e1d18', roughness: 0.45, metalness: 0.2 }),
         green: standard({ color: '#1f5a2a', roughness: 0.45, metalness: 0.2 }),
         telegraph: standard({ map: dialTexture('telegraph'), roughness: 0.4, metalness: 0 }),
