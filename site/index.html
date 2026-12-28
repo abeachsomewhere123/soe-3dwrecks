@@ -237,6 +237,7 @@
             }
         }
 
+        // The AR button only shows for models with an AR copy (arUrl).
         function card(key, model, vrOk, arOk, compareOk) {
             const viewHref = `/view/?model=${encodeURIComponent(key)}`;
 
@@ -266,7 +267,7 @@
                     el('div', { className: 'actions' }, [
                         el('a', { className: 'btn primary', href: viewHref, textContent: 'View in browser' }),
                         vr,
-                        ar,
+                        model.arUrl ? ar : '',
                         compareOk ? compareLink(key) : ''
                     ])
                 ])

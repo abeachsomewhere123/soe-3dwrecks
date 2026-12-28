@@ -239,7 +239,7 @@
         import * as THREE from 'three';
         import { ModelViewer } from 'belowjs';
         import { addBackLink } from '/assets/xr-prompt.js';
-        import { fitStartViewToScreen } from '/assets/fit-view.js';
+        import { fitStartViewToScreen } from '/assets/fit-view.js?v=73ee31e8';
         import { addUnderwater } from '/assets/underwater.js?v=0ca3a10c';
         import { addWreckExtras } from '/assets/wreck-extras.js?v=6dcb5357';
         import { addVrStarts } from '/assets/xr-start.js';
@@ -272,10 +272,7 @@
                     return r.ok && !!(await r.json()).ghost;
                 } catch { return false; }
             };
-            // Old links to the wreck before it was renamed still open it.
-            const ALIASES = { batman: 'wareatea' };
-            const asked = new URLSearchParams(location.search).get('model');
-            const requested = ALIASES[asked] && !models[asked] ? ALIASES[asked] : asked;
+            const requested = new URLSearchParams(location.search).get('model');
             let key = null;
             for (const k of [requested, 'euro', ...keys].filter(Boolean)) {
                 if (models[k] && await hasReconstruction(k)) { key = k; break; }

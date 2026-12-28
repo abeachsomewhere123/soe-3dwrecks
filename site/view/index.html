@@ -107,7 +107,7 @@
 
         import { ModelViewer } from 'belowjs';
         import { addBackLink, showXrPrompt } from '/assets/xr-prompt.js';
-        import { fitStartViewToScreen } from '/assets/fit-view.js';
+        import { fitStartViewToScreen } from '/assets/fit-view.js?v=73ee31e8';
         import { addVrStarts } from '/assets/xr-start.js';
         import { addUnderwater } from '/assets/underwater.js?v=0ca3a10c';
         import { addWreckExtras } from '/assets/wreck-extras.js?v=6dcb5357';
@@ -183,9 +183,7 @@
 
             // Share a link to one model: /view/?model=euro (add &mode=vr to prompt for VR)
             const params = new URLSearchParams(location.search);
-            // Old links to the wreck before it was renamed still open it.
-            const ALIASES = { batman: 'wareatea' };
-            const requested = ALIASES[params.get('model')] && !models[params.get('model')] ? ALIASES[params.get('model')] : params.get('model');
+            const requested = params.get('model');
             const initial = requested && models[requested] ? requested : keys[0];
 
             // BelowJS hardcodes "BelowJS" as the info panel title, so swap it
