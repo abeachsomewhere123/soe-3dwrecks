@@ -218,8 +218,8 @@
    ]
   },
   {
-   "start": 38.0,
-   "end": 45.0,
+   "start": 47.0,
+   "end": 53.5,
    "y": 330,
    "lines": [
     {
@@ -240,8 +240,8 @@
    ]
   },
   {
-   "start": 47.0,
-   "end": 53.5,
+   "start": 38.5,
+   "end": 45.0,
    "y": 330,
    "lines": [
     {
@@ -286,7 +286,7 @@
   ]
  },
  "cover": {
-  "time": 42.0,
+  "time": 13.0,
   "kicker": "VIRTUAL DIVE",
   "title": "BATMAN",
   "subtitle": "From photographs to a 3D model  \u00b7  Ships' Graveyard"
