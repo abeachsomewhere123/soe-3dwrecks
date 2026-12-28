@@ -43,6 +43,8 @@ On `dev` nothing loads from a CDN: three.js, BelowJS, the KTX2 transcoder and Dr
 
 `/lab/pinch/` is for trying look-and-pinch controls on Apple Vision Pro, which has no controllers. Pinch and hold, then move that hand, to swim; pinch with both hands and turn them to turn; pinch twice quickly to fade between then and now. A board in VR lists each thing to try and ticks it off. The page has sliders for top speed, reach and turning, and after a session it writes a report (frame rate, inputs the headset sent, what worked) to copy. Nothing is sent anywhere.
 
+On a Quest without controllers it tests bare-hand movement instead: pinch, and you swim the way that hand points.
+
 It uses its own BelowJS test build (`vr.pinchMovement`, from the `feature/vision-pro-experimental` branch of SOE-Belowjs); `/view/` and `/then-now/` stay on the release build, so pinches do nothing there yet. The front page links to it everywhere but the live site, where the page sends visitors to the front page. There is no AR on Vision Pro: Safari there doesn't offer WebXR AR.
 
 ## Wreck extras (test site only)

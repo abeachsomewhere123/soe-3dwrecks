@@ -14,12 +14,12 @@
     {
         "imports": {
             "three": "/vendor/three/0.179.1/three.module.js",
-            "belowjs": "/vendor/belowjs/1.9.1-soe.2-dev.a46b934/belowjs.js"
+            "belowjs": "/vendor/belowjs/1.9.1-soe.2-dev.8a14ea4/belowjs.js"
         }
     }
     </script>
     <!-- BelowJS test build: abeachsomewhere123/SOE-Belowjs, branch feature/vision-pro-experimental. -->
-    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2-dev.a46b934/belowjs.css">
+    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2-dev.8a14ea4/belowjs.css">
     <link rel="stylesheet" href="/assets/viewer.css?v=9bbc2cf8">
     <link rel="stylesheet" href="/assets/wreck-extras.css?v=f5db9d96">
     <style>
@@ -83,6 +83,8 @@
             <dd>Pinch twice quickly to fade the ship in or out.</dd>
             <dt>Leave</dt>
             <dd>Press the Digital Crown.</dd>
+            <dt>On a Quest, without controllers</dt>
+            <dd>Pinch, and you swim the way that hand points. Let go to stop. Turning and pinching twice are for Vision Pro only.</dd>
         </dl>
 
         <h2>Wreck</h2>
@@ -154,7 +156,7 @@
         const newRun = () => ({
             startedAt: new Date(), seconds: 0, frames: 0, slowFrames: 0, worstMs: 0,
             progress: Object.fromEntries(CHECKS.map(([id]) => [id, 0])),
-            taps: 0, doubles: 0, lostFrames: 0, pinchFrames: 0, topSpeed: 0, longestReach: 0,
+            handFrames: 0, taps: 0, doubles: 0, lostFrames: 0, pinchFrames: 0, topSpeed: 0, longestReach: 0,
             sources: new Map(), features: null
         });
         let run = newRun();
@@ -180,7 +182,8 @@
                     name: p.hand, tracked: p.tracked,
                     x: p.offset.x / settings.reach, y: p.offset.y / settings.reach, z: p.offset.z / settings.reach
                 }));
-                const doing = state?.turning ? 'Turning'
+                const doing = state?.byHand ? 'Swimming by hand'
+                    : state?.turning ? 'Turning'
                     : hands.length > 1 ? 'Both hands pinching'
                     : hands.length && !hands[0].tracked ? 'Pinching, but can’t see that hand'
                     : hands.length ? 'Pinching'
@@ -287,6 +290,10 @@
                 const rig = below.cameraManager.camera.parent;
                 const head = renderer.xr.getCamera();
                 const state = below.getVRPinchState();
+                // Tracked hands moving you themselves (Quest), not a Vision Pro pinch.
+                const locomotion = below.getVRManager().vrLocomotion;
+                state.byHand = locomotion.handMoveActive;
+                if (state.byHand) { run.handFrames++; state.speed = locomotion.MOVE_SPEED; }
                 run.seconds += dt; run.frames++;
                 if (run.frames > 30) {       // skip the start-up stutter
                     run.worstMs = Math.max(run.worstMs, dt * 1000);
@@ -311,7 +318,7 @@
                 }
 
                 // Credit movement made while pinching, by the way you face.
-                if (before && state.pinches.length === 1) {
+                if (before && (state.pinches.length === 1 || state.byHand)) {
                     moved.copy(rig.position).sub(before.position);
                     forward.set(0, 0, -1).applyQuaternion(head.quaternion).applyQuaternion(rig.getWorldQuaternion(q));
                     forward.y = 0; forward.normalize();
@@ -371,6 +378,7 @@
                 ...CHECKS.map(([id, label]) => `[${run.progress[id] >= 1 ? 'x' : ' '}] ${label}`),
                 '',
                 `Quick pinches ${run.taps}, double ${run.doubles}`,
+                `Swimming by tracked hand (Quest): ${run.handFrames ? `yes, ${pct(run.handFrames, run.frames)} of the time` : 'no'}`,
                 `Top speed reached ${run.topSpeed.toFixed(2)} m/s, longest reach ${(run.longestReach * 100).toFixed(0)} cm`,
                 `Hand out of sight while pinching: ${pct(run.lostFrames, run.pinchFrames)} of the time`,
                 '',
@@ -399,7 +407,7 @@
             const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
             $('support').textContent = vr
                 ? 'This browser can do VR. Choose Enter VR over the wreck to start.'
-                : 'This browser can’t start VR. Open this page in Safari on Apple Vision Pro.';
+                : 'This browser can’t start VR. Open this page in Safari on Apple Vision Pro, or the browser on a Quest.';
 
             let models;
             try {
