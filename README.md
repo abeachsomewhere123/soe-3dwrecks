@@ -39,6 +39,12 @@ On a VR headset the page shows an Enter VR button (top right). A split can't wor
 
 On `dev` nothing loads from a CDN: three.js, BelowJS, the KTX2 transcoder and Draco decoder, the Quest controller models and the animate tool's MP4 writer are all served from `site/vendor/`, with versioned folders cached for a year. Every page passes `assetBasePath: '/vendor/below-assets/'` to BelowJS. `site/vendor/README.md` lists versions, sources and licences, and how to update them.
 
+## Pinch lab (dev site only)
+
+`/lab/pinch/` is for trying look-and-pinch controls on Apple Vision Pro, which has no controllers. Pinch and hold, then move that hand, to swim; pinch with both hands and turn them to turn; pinch twice quickly to fade between then and now. A board in VR lists each thing to try and ticks it off. The page has sliders for top speed, reach and turning, and after a session it writes a report (frame rate, inputs the headset sent, what worked) to copy. Nothing is sent anywhere.
+
+It uses its own BelowJS test build (`vr.pinchMovement`, from the `feature/vision-pro-experimental` branch of SOE-Belowjs); `/view/` and `/then-now/` stay on the release build, so pinches do nothing there yet. The front page links to it everywhere but the live site, where the page sends visitors to the front page. There is no AR on Vision Pro: Safari there doesn't offer WebXR AR.
+
 ## Wreck extras (test site only)
 
 `site/assets/wreck-extras.js` adds three things to `/view/` for any model with a data file at `site/assets/wrecks/<model key>.json` (the key is the one in `?model=`):

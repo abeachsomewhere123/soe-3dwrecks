@@ -16,7 +16,11 @@ export function addVrExit(viewer) {
     const handedness = new Map();
     for (let i = 0; i < 2; i++) {
         const controller = renderer.xr.getController(i);
-        controller.addEventListener('connected', (e) => handedness.set(i, e.data?.handedness));
+        controller.addEventListener('connected', (e) => {
+            // A Vision Pro pinch is a point in the air, not a wrist.
+            if (e.data?.targetRayMode === 'transient-pointer') return;
+            handedness.set(i, e.data?.handedness);
+        });
         controller.addEventListener('disconnected', () => handedness.delete(i));
     }
 
