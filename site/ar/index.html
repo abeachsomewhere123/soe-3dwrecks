@@ -144,18 +144,17 @@
                 return;
             }
 
-            const models = data.models || {};
-            const keys = Object.keys(models);
-
-            // Use the lighter AR copy of a model when there is one: fewer
-            // triangles and smaller textures, so it loads quickly and runs
-            // smoothly at tabletop size. Models without one load as usual.
-            for (const m of Object.values(models)) {
-                if (m.arUrl) {
-                    m.url = m.arUrl;
-                    if (m.arSizeMb) m.sizeMb = m.arSizeMb;
-                }
+            // Only models with a lighter AR copy are offered in AR: fewer
+            // triangles and smaller textures, so they load quickly and run
+            // smoothly at tabletop size. Models without one are left out.
+            const models = {};
+            for (const [key, m] of Object.entries(data.models || {})) {
+                if (!m.arUrl) continue;
+                m.url = m.arUrl;
+                if (m.arSizeMb) m.sizeMb = m.arSizeMb;
+                models[key] = m;
             }
+            const keys = Object.keys(models);
 
             if (keys.length === 0) {
                 showStatus(
