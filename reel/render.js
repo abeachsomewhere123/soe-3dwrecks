@@ -13,10 +13,14 @@ const files = { '/render.html': [path.join(here, 'render.html'), 'text/html'], '
   const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined,
     args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: C.width, height: C.height } });
+  // three.js comes from jsDelivr. Fetch it from Node and add the CORS header, so a proxy
+  // that drops the header doesn't stop the page loading.
+  await ctx.route('https://cdn.jsdelivr.net/**', async (rt) => { const res = await rt.fetch();
+    rt.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } }); });
   await ctx.route('https://reel.test/**', (rt) => { const f = files[new URL(rt.request().url()).pathname];
     if (!f) return rt.fulfill({ status: 404, body: '' }); rt.fulfill({ status: 200, contentType: f[1], body: fs.readFileSync(f[0]) }); });
   const p = await ctx.newPage(); p.on('pageerror', (e) => console.log('page error:', e.message));
-  await p.goto('https://reel.test/render.html'); await p.waitForFunction('window.ready===true', { timeout: 900000 });
+  await p.goto('https://reel.test/render.html'); await p.waitForFunction('window.ready===true', null, { timeout: 900000 });
   const save = (fn, d) => fs.writeFileSync(fn, Buffer.from(d.split(',')[1], 'base64'));
   if (mode === 'survey') {
     const dir = path.join(job, 'survey'); fs.mkdirSync(dir, { recursive: true });

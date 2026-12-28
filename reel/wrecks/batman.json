@@ -1,0 +1,390 @@
+{
+ "name": "Batman",
+ "model": "/tmp/claude-0/s/738007495248/scratchpad/batman/Batman-divers.glb",
+ "duration": 60,
+ "notes": "Armed steam hopper barge, 1883. Facts from the Victorian Heritage Register (S65) and dredgepoint.org. First 14 s: photos-to-model build (p2m.html), frames rendered separately into frames/. Coordinates are the model's own, in metres: z runs along the wreck, y up, x across. The boiler is read from the shape of the mesh, not a survey. The three technical divers are added to the model for scale (1.8 m tall).",
+ "points": {
+  "centre": [
+   1.5,
+   0,
+   15
+  ],
+  "boiler": [
+   1.5,
+   0.5,
+   31.5
+  ],
+  "mid": [
+   0.5,
+   0,
+   22
+  ],
+  "fore": [
+   1,
+   0,
+   8
+  ],
+  "bowend": [
+   0.5,
+   -0.3,
+   -4
+  ]
+ },
+ "keyframes": [
+  {
+   "t": 0,
+   "pos": [
+    6.71,
+    20,
+    44.54
+   ],
+   "look": "centre"
+  },
+  {
+   "t": 14,
+   "pos": [
+    6.71,
+    20,
+    44.54
+   ],
+   "look": "centre"
+  },
+  {
+   "t": 20,
+   "pos": [
+    6.0,
+    8.0,
+    43.0
+   ],
+   "look": "boiler"
+  },
+  {
+   "t": 27,
+   "pos": [
+    8.0,
+    4.5,
+    40.5
+   ],
+   "look": "boiler"
+  },
+  {
+   "t": 31,
+   "pos": [
+    -4.5,
+    4.5,
+    41.0
+   ],
+   "look": "boiler"
+  },
+  {
+   "t": 35.5,
+   "pos": [
+    -8.0,
+    4.0,
+    27.0
+   ],
+   "look": "mid"
+  },
+  {
+   "t": 40.5,
+   "pos": [
+    -6.5,
+    4.0,
+    15.0
+   ],
+   "look": [
+    1,
+    0,
+    12
+   ]
+  },
+  {
+   "t": 45,
+   "pos": [
+    -5.0,
+    4.5,
+    3.0
+   ],
+   "look": "fore"
+  },
+  {
+   "t": 49,
+   "pos": [
+    -1.0,
+    5.0,
+    -12.0
+   ],
+   "look": "bowend"
+  },
+  {
+   "t": 53,
+   "pos": [
+    8.0,
+    6.0,
+    -5.0
+   ],
+   "look": [
+    1.5,
+    0,
+    6
+   ]
+  },
+  {
+   "t": 60,
+   "pos": [
+    7.0,
+    25.0,
+    -14.0
+   ],
+   "look": "centre"
+  }
+ ],
+ "titles": [
+  {
+   "start": 0.8,
+   "end": 7.0,
+   "y": 300,
+   "lines": [
+    {
+     "text": "FROM PHOTOGRAPHS",
+     "bold": true,
+     "size": 64,
+     "track": 8,
+     "gap": 10
+    },
+    {
+     "text": "TO A 3D MODEL",
+     "bold": true,
+     "size": 64,
+     "track": 8,
+     "gap": 22
+    },
+    {
+     "text": "Overlapping photos, taken in passes",
+     "size": 38
+    },
+    {
+     "text": "along the wreck, matched in 3D",
+     "size": 38
+    }
+   ]
+  },
+  {
+   "start": 10.2,
+   "end": 18.0,
+   "y": 330,
+   "lines": [
+    {
+     "text": "BATMAN",
+     "bold": true,
+     "size": 150,
+     "track": 18,
+     "gap": 18
+    },
+    {
+     "text": "Armed steam hopper barge  \u00b7  built 1883",
+     "size": 40,
+     "gap": 12
+    },
+    {
+     "text": "Scuttled 1935  \u00b7  Ships' Graveyard, Bass Strait",
+     "size": 36
+    }
+   ]
+  },
+  {
+   "start": 19.5,
+   "end": 26.5,
+   "y": 330,
+   "lines": [
+    {
+     "text": "Part of Victoria's colonial navy",
+     "bold": true,
+     "size": 56,
+     "gap": 18
+    },
+    {
+     "text": "A Melbourne Harbour Trust dredging barge,",
+     "size": 38
+    },
+    {
+     "text": "armed in 1885 with a 6-inch gun",
+     "size": 38
+    },
+    {
+     "text": "and two Nordenfelt machine guns",
+     "size": 38
+    }
+   ]
+  },
+  {
+   "start": 38.0,
+   "end": 45.0,
+   "y": 330,
+   "lines": [
+    {
+     "text": "DIVERS FOR SCALE",
+     "bold": true,
+     "size": 64,
+     "track": 8,
+     "gap": 18
+    },
+    {
+     "text": "Technical divers with twin tanks,",
+     "size": 38
+    },
+    {
+     "text": "stages and scooters  \u00b7  about 1.8 m tall",
+     "size": 38
+    }
+   ]
+  },
+  {
+   "start": 47.0,
+   "end": 53.5,
+   "y": 330,
+   "lines": [
+    {
+     "text": "154 ft long  \u00b7  26 ft beam",
+     "bold": true,
+     "size": 56,
+     "gap": 18
+    },
+    {
+     "text": "Scuttled in 1935 after 52 years' service",
+     "size": 38
+    }
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "THE BOILER",
+   "start": 27.3,
+   "end": 33.5
+  }
+ ],
+ "endcard": {
+  "start": 55.0,
+  "logo": true,
+  "lines": [
+   {
+    "text": "Southern Ocean Exploration",
+    "bold": true,
+    "size": 58,
+    "gap": 26
+   },
+   {
+    "text": "Explore the 3D model",
+    "size": 38,
+    "gap": 8
+   },
+   {
+    "text": "3dwrecks.southernoceanexploration.com",
+    "size": 34
+   }
+  ]
+ },
+ "cover": {
+  "time": 42.0,
+  "kicker": "VIRTUAL DIVE",
+  "title": "BATMAN",
+  "subtitle": "From photographs to a 3D model  \u00b7  Ships' Graveyard"
+ },
+ "look": {
+  "sway": 0,
+  "fogDensity": 0.02,
+  "snowCount": 2500,
+  "fov": 60
+ },
+ "align": {
+  "photoDist": 2.2,
+  "centre": "centre",
+  "az": [
+   118,
+   80
+  ],
+  "radius": [
+   36,
+   30
+  ],
+  "height": [
+   30,
+   20
+  ],
+  "lookLift": 2,
+  "fly": [
+   0.6,
+   8.0
+  ],
+  "flyTime": 0.5,
+  "density": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ]
+  ],
+  "pointSize": 0.07,
+  "mesh": [
+   8.2,
+   9.6
+  ],
+  "pointsOut": [
+   9.8,
+   10.3
+  ],
+  "photosOut": [
+   9.4,
+   10.4
+  ],
+  "alongZ": true,
+  "alongC": 15,
+  "acrossC": 1.5,
+  "passX": 25,
+  "perPass": 22,
+  "passes": [
+   [
+    -11,
+    5.3,
+    -3,
+    0.0
+   ],
+   [
+    -4,
+    11,
+    -4,
+    -0.4
+   ],
+   [
+    0,
+    11,
+    0,
+    -0.4
+   ],
+   [
+    4,
+    11,
+    4,
+    -0.4
+   ],
+   [
+    11,
+    5.3,
+    3,
+    0.0
+   ]
+  ],
+  "firstDensity": 0.5,
+  "trackWidth": 0.1,
+  "hold": 0.15,
+  "merge": 0.7,
+  "startSpread": [
+   6,
+   12
+  ]
+ }
+}
