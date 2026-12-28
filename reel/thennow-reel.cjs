@@ -70,7 +70,67 @@ const REELS = {
       return { split, az, el, dist, look };
     },
   },
+  batman: {
+    key: 'batman', file: 'Batman.glb', duration: 60,
+    title: '<div class="reel-kicker">THEN &amp; NOW</div><div class="reel-name">BATMAN</div><div class="reel-sub">Armed hopper barge · built 1883 · scuttled 1935</div><div class="reel-sub2">Victorian colonial navy · Ships\' Graveyard, Bass Strait</div>',
+    titleOpacity: (t) => (t < 0.5 ? t / 0.5 : t < 6.2 ? 1 : t < 7.0 ? 1 - (t - 6.2) / 0.8 : 0),
+    endOpacity: (t) => (t < 55.4 ? 0 : t < 56.2 ? (t - 55.4) / 0.8 : 1),
+    captions: [
+      { a: 9.8, b: 16.6, html: '<b>THEN</b>A hopper barge from Renfrew, Scotland, 1883,<br>armed with a heavy gun on her bow<br>to defend Port Phillip' },
+      { a: 19.2, b: 25.8, html: '<b>NOW</b>45 m down in the Ships\' Graveyard,<br>mapped in 3D by our divers' },
+      { a: 28.2, b: 35.6, html: '<b>REBUILT FROM PHOTOGRAPHS</b>No plans of her are known. Sized from her register,<br>shaped from photographs of her<br>and her identical sister, Fawkner' },
+      { a: 37.2, b: 45.2, html: '<b>THE GUN</b>From 1886 a 6-inch breech-loader<br>on a Vavasseur mounting.<br>The ring that carried it is still there' },
+      { a: 46.8, b: 53.0, html: '<b>SCUTTLED, MAY 1935</b>The day after her sister Fawkner,<br>&ldquo;almost on top of her sister&rdquo;<br>(The Argus)' },
+    ],
+    plan: (t) => {
+      let split;
+      if (t < 6.5) split = 0;
+      else if (t < 9.5) split = ease(seg(t, 6.5, 9.5));
+      else if (t < 16.8) split = 1;
+      else if (t < 18.6) split = 1 - ease(seg(t, 16.8, 18.6));
+      else if (t < 26.0) split = 0;
+      else if (t < 27.8) split = 0.5 * ease(seg(t, 26.0, 27.8));
+      else if (t < 36.4) split = 0.5 + 0.2 * Math.sin((t - 27.8) / 8.6 * Math.PI * 2);
+      // Across the gun: all THEN, then wipe slowly to show the ring today.
+      else if (t < 38.4) split = 0.5 + 0.35 * ease(seg(t, 36.4, 38.4));
+      else if (t < 44.6) split = 0.85 - 0.65 * ease(seg(t, 39.6, 44.6));
+      else if (t < 46.4) split = 0.2 + 0.3 * ease(seg(t, 44.6, 46.4));
+      else if (t < 51.6) split = 0.5;
+      else if (t < 53.0) split = 0.5 + 0.5 * ease(seg(t, 51.6, 53.0));
+      else if (t < 54.6) split = 1 - ease(seg(t, 53.0, 54.6));
+      else split = 0.5 * ease(seg(t, 54.6, 56.0));
+      // From high off the quarter, past the machinery aft, along the side
+      // and in on the gun on the forecastle (x 21.8), then out over the bow.
+      const k = cam(t, [
+        [0, -62, 40, 66, 1, 2, 0],
+        [9, -50, 33, 60, 1, 2, 0],
+        [18, -36, 29, 56, 1, 2, 0],
+        [26, -48, 27, 50, -3, 2.5, 0],
+        [34, -8, 24, 44, 4, 3, 0],
+        [40, 40, 34, 21, 20.5, 4.5, 0],
+        [45.5, 60, 36, 22, 20.5, 4.5, 0],
+        [51, 46, 32, 48, 6, 2.5, 0],
+        [60, 30, 38, 62, 3, 2, 0],
+      ]);
+      if (process.env.COVER_SPLIT) split = Number(process.env.COVER_SPLIT);
+      return { split, az: k[0], el: k[1], dist: k[2], look: [k[3], k[4], k[5]] };
+    },
+  },
 };
+// Camera keys [t, az, el, dist, lookX, lookY, lookZ], joined by a
+// Catmull-Rom spline so the camera never stops dead between keys.
+function cam(t, keys) {
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const p0 = keys[Math.max(0, i - 1)], p1 = keys[i], p2 = keys[i + 1], p3 = keys[Math.min(keys.length - 1, i + 2)];
+  const u = Math.min(1, Math.max(0, (t - p1[0]) / (p2[0] - p1[0])));
+  const out = [];
+  for (let j = 1; j < p1.length; j++) {
+    const a = p0[j], b = p1[j], c = p2[j], d = p3[j];
+    out.push(0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u));
+  }
+  return out;
+}
 const R = REELS[process.env.WRECK || 'euro'];
 const FPS = Number(fpsArg || 25), DURATION = R.duration;
 fs.mkdirSync(out, { recursive: true });
@@ -116,7 +176,7 @@ const caption = (t) => { if (process.env.COVER) return [0, '']; for (const c of 
   // Reel overlay: hide the page's chrome, keep the THEN / NOW tags and the
   // slider; add a title and an end card.
   await page.addStyleTag({ content: `
-    .tn-head, .tn-spin, .tn-note, .tn-hint, .soe-back, .loading-indicator { display: none !important; }
+    .tn-head, .tn-spin, .tn-note, .tn-hint, .tn-info, .tn-about, .soe-back, .loading-indicator { display: none !important; }
     .tn-label { bottom: 300px !important; font-size: 0.95rem !important; }
     .tn-label small { font-size: 0.72rem !important; }
     .reel-title, .reel-end { position: fixed; left: 0; right: 0; z-index: 20; text-align: center; color: #fff; pointer-events: none;
@@ -166,7 +226,8 @@ const caption = (t) => { if (process.env.COVER) return [0, '']; for (const c of 
       const cap = document.querySelector('.reel-cap');
       cap.style.opacity = co;
       if (cap.dataset.html !== ch) { cap.innerHTML = ch; cap.dataset.html = ch; }
-      const w = window.wreckExtras, ship = w.state.ghost.group.children[0];
+      // The ship is the child placed by its own matrix (the others, if any, follow the scan).
+      const w = window.wreckExtras, kids = w.state.ghost.group.children, ship = kids.find((c) => !c.matrixAutoUpdate) || kids[0];
       ship.updateWorldMatrix(true, false);
       const m = ship.matrixWorld, V = ship.position.constructor;
       const f = new V().setFromMatrixColumn(m, 0); f.y = 0; f.normalize();
