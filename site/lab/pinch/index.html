@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinch lab</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#001122">
+    <script>
+        // Dev site only. If this ever reaches the live site, go to the front page.
+        if (location.hostname === '3dwrecks.southernoceanexploration.com') location.replace('/');
+    </script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/0.179.1/three.module.js",
+            "belowjs": "/vendor/belowjs/1.9.1-soe.2-dev.a46b934/belowjs.js"
+        }
+    }
+    </script>
+    <!-- BelowJS test build: abeachsomewhere123/SOE-Belowjs, branch feature/vision-pro-experimental. -->
+    <link rel="stylesheet" href="/vendor/belowjs/1.9.1-soe.2-dev.a46b934/belowjs.css">
+    <link rel="stylesheet" href="/assets/viewer.css?v=9bbc2cf8">
+    <link rel="stylesheet" href="/assets/wreck-extras.css?v=f5db9d96">
+    <style>
+        html, body {
+            margin: 0; height: 100%; overflow: hidden;
+            background: #001122; color: #cfe4f2;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        /* The transform keeps BelowJS's fixed buttons inside this area. */
+        #stage { position: fixed; inset: 0 0 0 380px; overflow: hidden; transform: translateZ(0); }
+        #viewer { width: 100%; height: 100%; }
+        #panel {
+            position: fixed; inset: 0 auto 0 0; width: 380px; box-sizing: border-box;
+            padding: 24px; overflow-y: auto; background: #0a1a2a;
+            border-right: 1px solid rgba(127, 163, 186, 0.25);
+            font-size: 0.95rem; line-height: 1.5;
+        }
+        h1 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 600; }
+        h2 { margin: 24px 0 8px; font-size: 1rem; font-weight: 600; }
+        p { margin: 0 0 8px; color: #9dbace; }
+        a { color: #7cc4ee; }
+        #support { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #12293d; color: #cfe4f2; }
+        dl { margin: 0; }
+        dt { font-weight: 600; }
+        dd { margin: 0 0 10px; color: #9dbace; }
+        label { display: block; margin-bottom: 14px; }
+        label span { display: flex; justify-content: space-between; }
+        label output { font-variant-numeric: tabular-nums; color: #9dbace; }
+        input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: #2f9fd8; }
+        select, button {
+            width: 100%; min-height: 44px; padding: 0 14px; border-radius: 10px; box-sizing: border-box;
+            border: 1px solid rgba(127, 163, 186, 0.35); background: #12293d; color: #fff; font: inherit;
+        }
+        button { cursor: pointer; font-weight: 600; }
+        button:hover { background: #1b3a55; }
+        textarea {
+            width: 100%; height: 220px; box-sizing: border-box; margin: 0 0 8px; padding: 10px;
+            border-radius: 10px; border: 1px solid rgba(127, 163, 186, 0.35); background: #001122; color: #cfe4f2;
+            font: 0.78rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        @media (max-width: 800px) {
+            #stage { inset: 0 0 55% 0; }
+            #panel { inset: 45% 0 0 0; width: auto; border-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="stage"><div id="viewer"></div></div>
+    <div id="panel">
+        <h1>Pinch lab</h1>
+        <p>Try moving round a wreck on Apple Vision Pro with nothing but your hands. <a href="/">All wrecks</a></p>
+        <div id="support" role="status">Checking this browser…</div>
+
+        <h2>Controls</h2>
+        <dl>
+            <dt>Swim</dt>
+            <dd>Pinch and hold, then move that hand the way you want to go: forward, back, sideways, up or down. Further is faster. Let go to stop.</dd>
+            <dt>Turn</dt>
+            <dd>Pinch with both hands and turn them like a wheel laid flat. The wreck turns with your hands.</dd>
+            <dt>Then and now</dt>
+            <dd>Pinch twice quickly to fade the ship in or out.</dd>
+            <dt>Leave</dt>
+            <dd>Press the Digital Crown.</dd>
+        </dl>
+
+        <h2>Wreck</h2>
+        <select id="wreck" aria-label="Wreck"></select>
+        <p id="wreck-note" style="margin-top:8px"></p>
+
+        <h2>Tuning</h2>
+        <label><span>Top speed <output id="maxSpeed-out"></output></span>
+            <input type="range" id="maxSpeed" min="0.5" max="6" step="0.25"></label>
+        <label><span>Reach for top speed <output id="reach-out"></output></span>
+            <input type="range" id="reach" min="0.08" max="0.35" step="0.01"></label>
+        <label><span>Turning <output id="turnGain-out"></output></span>
+            <input type="range" id="turnGain" min="0.5" max="3" step="0.1"></label>
+        <button type="button" id="reset">Reset tuning</button>
+
+        <h2>Report</h2>
+        <p id="report-note">Go into VR and work through the list on the board, then come back here for a report to copy.</p>
+        <div id="report-box" hidden>
+            <textarea id="report" readonly aria-label="Test report"></textarea>
+            <button type="button" id="copy">Copy report</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { ModelViewer } from 'belowjs';
+        import { addVrStarts } from '/assets/xr-start.js';
+        import { addUnderwater } from '/assets/underwater.js?v=0ca3a10c';
+        import { addWreckExtras } from '/assets/wreck-extras.js?v=616bdd24';
+        import { addVrExit } from '/assets/vr-exit.js?v=3';
+
+        const MODELS_API = 'https://shipwreck-models-dev.abeachsomewhere.workers.dev';
+        const $ = (id) => document.getElementById(id);
+
+        // ── Tuning ───────────────────────────────────────────────────────
+        const DEFAULTS = { maxSpeed: 3, reach: 0.18, turnGain: 1.5 };
+        const SHOW = {
+            maxSpeed: (v) => `${v.toFixed(2)} m/s`,
+            reach: (v) => `${Math.round(v * 100)} cm`,
+            turnGain: (v) => `${v.toFixed(1)}×`
+        };
+        const settings = { ...DEFAULTS };
+        try { Object.assign(settings, JSON.parse(localStorage.getItem('pinch-lab') || '{}')); } catch { /* private browsing */ }
+        let viewer = null;
+
+        function applySettings() {
+            for (const key of Object.keys(DEFAULTS)) {
+                $(key).value = settings[key];
+                $(`${key}-out`).textContent = SHOW[key](Number(settings[key]));
+            }
+            viewer?.belowViewer.setVRPinchSettings(settings);
+            try { localStorage.setItem('pinch-lab', JSON.stringify(settings)); } catch { /* private browsing */ }
+        }
+        for (const key of Object.keys(DEFAULTS)) {
+            $(key).addEventListener('input', () => { settings[key] = Number($(key).value); applySettings(); });
+        }
+        $('reset').addEventListener('click', () => { Object.assign(settings, DEFAULTS); applySettings(); });
+
+        // ── The list to work through ─────────────────────────────────────
+        const SWIM_GOAL = 1;        // metres each way
+        const TURN_GOAL = 30;       // degrees each way
+        const CHECKS = [
+            ['forward', 'Swim forward'], ['back', 'Swim back'],
+            ['left', 'Swim left'], ['right', 'Swim right'],
+            ['up', 'Swim up'], ['down', 'Swim down'],
+            ['turnLeft', 'Turn left'], ['turnRight', 'Turn right'],
+            ['double', 'Pinch twice: then and now']
+        ];
+        const newRun = () => ({
+            startedAt: new Date(), seconds: 0, frames: 0, slowFrames: 0, worstMs: 0,
+            progress: Object.fromEntries(CHECKS.map(([id]) => [id, 0])),
+            taps: 0, doubles: 0, lostFrames: 0, pinchFrames: 0, topSpeed: 0, longestReach: 0,
+            sources: new Map(), features: null
+        });
+        let run = newRun();
+
+        // ── The board in VR ──────────────────────────────────────────────
+        function makeBoard() {
+            const W = 1024, H = 720;
+            const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            const mesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.8, 0.8 * H / W),
+                new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })
+            );
+            mesh.name = 'pinch-lab-board';
+            mesh.renderOrder = 30;
+            mesh.raycast = () => {};
+            const FONT = '-apple-system, "Segoe UI", Roboto, sans-serif';
+            let last = '';
+            const draw = (state) => {
+                const done = CHECKS.map(([id]) => run.progress[id] >= 1);
+                const hands = (state?.pinches || []).map((p) => ({
+                    name: p.hand, tracked: p.tracked,
+                    x: p.offset.x / settings.reach, y: p.offset.y / settings.reach, z: p.offset.z / settings.reach
+                }));
+                const doing = state?.turning ? 'Turning'
+                    : hands.length > 1 ? 'Both hands pinching'
+                    : hands.length && !hands[0].tracked ? 'Pinching, but can’t see that hand'
+                    : hands.length ? 'Pinching'
+                    : 'No pinch';
+                const speed = (state?.speed || 0).toFixed(1);
+                const key = JSON.stringify([done, doing, speed, hands.map((h) => [h.name, h.x.toFixed(1), h.y.toFixed(1), h.z.toFixed(1)]),
+                    CHECKS.map(([id]) => Math.round(Math.min(1, run.progress[id]) * 20)), run.taps, run.doubles]);
+                if (key === last) return;
+                last = key;
+
+                const c = canvas.getContext('2d');
+                c.clearRect(0, 0, W, H);
+                c.fillStyle = 'rgba(6, 20, 34, 0.92)';
+                c.beginPath(); c.roundRect(0, 0, W, H, 40); c.fill();
+                c.textBaseline = 'middle';
+                c.textAlign = 'left';
+                c.fillStyle = '#ffffff';
+                c.font = `600 44px ${FONT}`;
+                c.fillText(done.every(Boolean) ? 'All done. Press the Crown to leave' : 'Try each of these', 48, 62);
+
+                CHECKS.forEach(([id, label], i) => {
+                    const y = 140 + i * 62;
+                    const p = Math.min(1, run.progress[id]);
+                    c.lineWidth = 5;
+                    c.strokeStyle = 'rgba(127, 163, 186, 0.45)';
+                    c.beginPath(); c.arc(70, y, 19, 0, Math.PI * 2); c.stroke();
+                    if (done[i]) {
+                        c.fillStyle = '#3ecf8e';
+                        c.beginPath(); c.arc(70, y, 21, 0, Math.PI * 2); c.fill();
+                        c.strokeStyle = '#04140c'; c.lineWidth = 6;
+                        c.beginPath(); c.moveTo(60, y + 1); c.lineTo(68, y + 9); c.lineTo(81, y - 8); c.stroke();
+                    } else if (p > 0) {
+                        c.strokeStyle = '#3ecf8e';
+                        c.beginPath(); c.arc(70, y, 19, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); c.stroke();
+                    }
+                    c.fillStyle = done[i] ? '#9dbace' : '#ffffff';
+                    c.font = `500 34px ${FONT}`;
+                    c.fillText(label, 112, y);
+                });
+
+                // Where the hand is from where it pinched: seen from above on
+                // the left (up is forward), height on the bar.
+                const cx = 770, cy = 300, r = 130;
+                c.lineWidth = 4;
+                c.strokeStyle = 'rgba(127, 163, 186, 0.6)';
+                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+                c.beginPath(); c.moveTo(960, cy - r); c.lineTo(960, cy + r); c.stroke();
+                c.textAlign = 'center';
+                c.fillStyle = '#9dbace';
+                c.font = `500 26px ${FONT}`;
+                c.fillText('forward', cx, cy - r - 24);
+                c.fillText('up', 960, cy - r - 24);
+                hands.forEach((h, i) => {
+                    c.fillStyle = h.tracked ? (i ? '#ffd166' : '#5cc8ff') : '#ff6b5e';
+                    const k = Math.min(1, 1 / Math.max(1e-6, Math.hypot(h.x, h.z)));
+                    c.beginPath(); c.arc(cx + h.x * k * r, cy + h.z * k * r, 20, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(960, cy - THREE.MathUtils.clamp(h.y, -1, 1) * r, 16, 0, Math.PI * 2); c.fill();
+                });
+                c.fillStyle = '#ffffff';
+                c.font = `600 34px ${FONT}`;
+                c.fillText(doing.length > 20 ? 'Can’t see that hand' : doing, 800, 500);
+                c.fillStyle = '#9dbace';
+                c.font = `500 30px ${FONT}`;
+                c.fillText(`${speed} m/s`, 800, 550);
+                c.fillText(`${run.taps} quick, ${run.doubles} double`, 800, 600);
+                texture.needsUpdate = true;
+            };
+            return { mesh, draw };
+        }
+
+        // ── Following a session ──────────────────────────────────────────
+        function follow(viewer) {
+            const below = viewer.belowViewer;
+            const renderer = below.renderer;
+            const board = makeBoard();
+            let placed = false, before = null, lastDraw = 0;
+            const forward = new THREE.Vector3(), moved = new THREE.Vector3(), q = new THREE.Quaternion();
+
+            const noteSource = (s) => {
+                const what = s.targetRayMode === 'transient-pointer' ? 'pinch' : s.hand ? 'tracked hand' : s.gamepad ? 'controller' : 'other';
+                const key = `${what}, ${s.handedness}`;
+                const seen = run.sources.get(key) || { count: 0, mode: s.targetRayMode, profiles: [...(s.profiles || [])], grip: Boolean(s.gripSpace), axes: s.gamepad?.axes?.length ?? null };
+                seen.count++;
+                run.sources.set(key, seen);
+            };
+
+            renderer.xr.addEventListener('sessionstart', () => {
+                run = newRun();
+                placed = false; before = null; lastDraw = 0;
+                const session = renderer.xr.getSession();
+                run.features = session.enabledFeatures ? [...session.enabledFeatures] : null;
+                for (const s of session.inputSources || []) noteSource(s);
+                session.addEventListener('inputsourceschange', (e) => e.added.forEach(noteSource));
+            });
+            renderer.xr.addEventListener('sessionend', () => {
+                board.mesh.removeFromParent();
+                writeReport();
+            });
+            below.on('vr-pinch', () => { run.taps++; });
+            below.on('vr-double-pinch', () => { run.doubles++; run.progress.double = 1; });
+
+            below.on('before-render', (dt) => {
+                if (!renderer.xr.isPresenting) return;
+                const rig = below.cameraManager.camera.parent;
+                const head = renderer.xr.getCamera();
+                const state = below.getVRPinchState();
+                run.seconds += dt; run.frames++;
+                if (run.frames > 30) {       // skip the start-up stutter
+                    run.worstMs = Math.max(run.worstMs, dt * 1000);
+                    if (dt > 1 / 45) run.slowFrames++;
+                }
+
+                // In the room, so it stays within reach as you swim and turn.
+                if (!placed && head.position.lengthSq() > 0) {
+                    forward.set(0, 0, -1).applyQuaternion(head.quaternion);
+                    const yaw = Math.atan2(-forward.x, -forward.z);
+                    board.mesh.position.set(-0.55, -0.3, -1.15).applyAxisAngle(rig.up, yaw).add(head.position);
+                    board.mesh.rotation.set(-0.25, yaw + 0.42, 0, 'YXZ');
+                    rig.add(board.mesh);
+                    placed = true;
+                }
+
+                if (state.pinches.length) {
+                    run.pinchFrames++;
+                    if (state.pinches.some((p) => !p.tracked)) run.lostFrames++;
+                    run.topSpeed = Math.max(run.topSpeed, state.speed);
+                    for (const p of state.pinches) run.longestReach = Math.max(run.longestReach, p.offset.length());
+                }
+
+                // Credit movement made while pinching, by the way you face.
+                if (before && state.pinches.length === 1) {
+                    moved.copy(rig.position).sub(before.position);
+                    forward.set(0, 0, -1).applyQuaternion(head.quaternion).applyQuaternion(rig.getWorldQuaternion(q));
+                    forward.y = 0; forward.normalize();
+                    const ahead = moved.dot(forward), right = moved.x * -forward.z + moved.z * forward.x;
+                    const [id, amount] = [
+                        [ahead > 0 ? 'forward' : 'back', Math.abs(ahead)],
+                        [right > 0 ? 'right' : 'left', Math.abs(right)],
+                        [moved.y > 0 ? 'up' : 'down', Math.abs(moved.y)]
+                    ].sort((a, b) => b[1] - a[1])[0];
+                    if (amount < 1) run.progress[id] += amount / SWIM_GOAL;   // not a jump
+                } else if (before && state.turning) {
+                    let turn = rig.rotation.y - before.yaw;
+                    if (turn > Math.PI) turn -= 2 * Math.PI;
+                    if (turn < -Math.PI) turn += 2 * Math.PI;
+                    run.progress[turn > 0 ? 'turnLeft' : 'turnRight'] += Math.abs(THREE.MathUtils.radToDeg(turn)) / TURN_GOAL;
+                }
+                before = { position: rig.position.clone(), yaw: rig.rotation.y };
+
+                const now = performance.now();
+                if (now - lastDraw > 100) { lastDraw = now; board.draw(state); }
+            });
+        }
+
+        // Leaving VR can leave the browser view inside the wreck: put it back.
+        function keepBrowserView(below) {
+            const renderer = below.renderer;
+            const position = new THREE.Vector3(), target = new THREE.Vector3();
+            let saved = false;
+            $('viewer').addEventListener('click', (e) => {
+                if (!e.target.closest?.('#VRButton') || renderer.xr.isPresenting) return;
+                const controls = below.cameraManager.getControls?.();
+                if (!controls) return;
+                position.copy(below.cameraManager.camera.position);
+                target.copy(controls.target);
+                saved = true;
+            }, true);
+            const put = () => {
+                const controls = below.cameraManager.getControls?.();
+                if (!saved || !controls || renderer.xr.isPresenting) return;
+                below.cameraManager.camera.position.copy(position);
+                controls.target.copy(target);
+                controls.update();
+            };
+            renderer.xr.addEventListener('sessionend', () => { put(); setTimeout(put, 100); setTimeout(put, 400); });
+        }
+
+        function writeReport() {
+            const pct = (a, b) => (b ? `${Math.round(100 * a / b)}%` : 'n/a');
+            const lines = [
+                `Pinch lab, ${run.startedAt.toISOString()}`,
+                `Browser: ${navigator.userAgent}`,
+                `Wreck: ${viewer.currentModelKey}`,
+                `Tuning: top speed ${settings.maxSpeed} m/s, reach ${settings.reach} m, turning ${settings.turnGain}x`,
+                `Session: ${Math.round(run.seconds)} s, ${run.seconds ? Math.round(run.frames / run.seconds) : 0} fps on average, frames under 45 fps ${pct(run.slowFrames, run.frames)}, worst ${Math.round(run.worstMs)} ms`,
+                `Features: ${run.features ? run.features.join(', ') || 'none' : 'not reported'}`,
+                '',
+                ...CHECKS.map(([id, label]) => `[${run.progress[id] >= 1 ? 'x' : ' '}] ${label}`),
+                '',
+                `Quick pinches ${run.taps}, double ${run.doubles}`,
+                `Top speed reached ${run.topSpeed.toFixed(2)} m/s, longest reach ${(run.longestReach * 100).toFixed(0)} cm`,
+                `Hand out of sight while pinching: ${pct(run.lostFrames, run.pinchFrames)} of the time`,
+                '',
+                'Inputs seen:',
+                ...(run.sources.size ? [...run.sources].map(([key, s]) =>
+                    `- ${key}: ${s.count} time${s.count === 1 ? '' : 's'}, ${s.mode}, position ${s.grip ? 'yes' : 'NO'}${s.axes === null ? '' : `, ${s.axes} axes`}, ${s.profiles.join(' / ') || 'no profile'}`) : ['- none'])
+            ];
+            $('report').value = lines.join('\n');
+            $('report-box').hidden = false;
+            $('report-box').scrollIntoView({ block: 'end' });
+            $('report-note').textContent = 'From your last time in VR. Nothing is sent anywhere: copy it to share it.';
+        }
+        $('copy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText($('report').value);
+                $('copy').textContent = 'Copied';
+            } catch {
+                $('report').select();
+                $('copy').textContent = 'Press copy in the menu';
+            }
+            setTimeout(() => { $('copy').textContent = 'Copy report'; }, 2000);
+        });
+
+        // ── Start ────────────────────────────────────────────────────────
+        async function start() {
+            const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
+            $('support').textContent = vr
+                ? 'This browser can do VR. Choose Enter VR over the wreck to start.'
+                : 'This browser can’t start VR. Open this page in Safari on Apple Vision Pro.';
+
+            let models;
+            try {
+                const res = await fetch(MODELS_API, { cache: 'no-cache' });
+                if (!res.ok) throw new Error(`the model list returned ${res.status}`);
+                models = (await res.json()).models || {};
+            } catch (err) {
+                console.error(err);
+                $('support').textContent = 'Could not load the wreck list. Reload to try again.';
+                return;
+            }
+            const keys = Object.keys(models);
+            if (!keys.length) { $('support').textContent = 'The wreck list is empty.'; return; }
+            addVrStarts(models);
+
+            viewer = new ModelViewer($('viewer'), {
+                assetBasePath: '/vendor/below-assets/',
+                enableVR: true,
+                showInfo: false,
+                models,
+                enableVRComfortGlyph: false,
+                enableFullscreen: false,
+                enableScreenshot: false,
+                enableMeasurement: false,
+                autoLoadFirst: false,
+                viewerConfig: {
+                    scene: { background: '#001122' },
+                    vr: { pinchMovement: true }
+                }
+            });
+            applySettings();
+            addUnderwater(viewer);
+            const extras = addWreckExtras(viewer, { ui: false });
+            addVrExit(viewer);
+            follow(viewer);
+            keepBrowserView(viewer.belowViewer);
+
+            for (const key of keys) $('wreck').append(new Option(models[key].name === key ? key : `${models[key].name} (${key})`, key));
+            const asked = new URLSearchParams(location.search).get('model');
+            $('wreck').value = models[asked] ? asked : models.euro ? 'euro' : keys[0];
+            const load = () => { $('wreck-note').textContent = 'Loading…'; viewer.loadModel($('wreck').value); };
+            $('wreck').addEventListener('change', load);
+            viewer.on('modelLoaded', async () => {
+                // The reconstruction arrives a moment after the wreck.
+                for (let i = 0; i < 20 && !extras.state; i++) await new Promise((r) => setTimeout(r, 250));
+                $('wreck-note').textContent = extras.state?.ghost ? '' : 'No reconstruction for this wreck, so pinching twice has nothing to fade.';
+            });
+            setTimeout(load, 100);
+            window.pinchLab = { viewer, extras, get run() { return run; } };   // for testing
+        }
+
+        start();
+    </script>
+</body>
+</html>
