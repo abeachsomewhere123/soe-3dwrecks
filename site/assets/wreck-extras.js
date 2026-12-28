@@ -68,9 +68,19 @@ export function addWreckExtras(viewer, options = {}) {
     // Know which controller is in which hand, even before BelowJS does.
     for (let i = 0; i < 2; i++) {
         const controller = renderer.xr.getController(i);
-        controller.addEventListener('connected', (e) => handedness.set(i, e.data?.handedness));
+        controller.addEventListener('connected', (e) => {
+            // A Vision Pro pinch is a point in the air, not a wrist.
+            if (e.data?.targetRayMode === 'transient-pointer') return;
+            handedness.set(i, e.data?.handedness);
+        });
         controller.addEventListener('disconnected', () => handedness.delete(i));
     }
+
+    // Two quick pinches do what a thumbstick click does (BelowJS
+    // vr.pinchMovement; builds or pages without it never fire this).
+    below.on('vr-double-pinch', () => {
+        if (state?.ghost) blendTarget = blendTarget > 0.5 ? 0 : 1;
+    });
 
     renderer.xr.addEventListener('sessionstart', () => {
         dive.start = performance.now();
