@@ -180,16 +180,73 @@
         #status h1 { margin: 0; font-size: 1.05rem; font-weight: 500; }
         #status p { margin: 0; max-width: 38ch; font-size: 0.85rem; line-height: 1.55; color: #7fa3ba; }
 
-        @media (max-width: 640px) {
-            .tn-head img { width: 36px; }
-            .tn-head h1 { font-size: 1rem; }
+        /* About this reconstruction: on phones the note moves behind a button. */
+        .tn-info, .tn-about { display: none; }
+        .tn-info {
+            position: fixed;
+            top: calc(10px + env(safe-area-inset-top));
+            right: calc(10px + env(safe-area-inset-right));
+            z-index: 7;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            background: var(--glass);
+            backdrop-filter: blur(4px);
+            color: var(--ink);
+            place-items: center;
+            cursor: pointer;
+        }
+        .tn-info[hidden] { display: none !important; }
+        .tn-info[aria-expanded="true"], .tn-info:focus-visible { border-color: var(--accent); outline: none; }
+        .tn-info svg { width: 20px; height: 20px; }
+        .tn-about {
+            position: fixed;
+            top: calc(62px + env(safe-area-inset-top));
+            right: calc(10px + env(safe-area-inset-right));
+            z-index: 7;
+            box-sizing: border-box;
+            width: min(380px, calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+            max-height: calc(100% - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(2, 22, 36, 0.9);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+        .tn-about h2 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 650; }
+        .tn-about p { margin: 0 0 8px; }
+        .tn-about .tn-source { margin: 0; font-size: 0.7rem; color: var(--muted); }
+
+        /* Phones, either way up: a compact title, no note over the ship (it
+           is behind the i button), controls tucked into the corners. */
+        @media (max-width: 640px), (max-height: 500px) {
+            .tn-head {
+                top: calc(10px + env(safe-area-inset-top));
+                left: calc(12px + env(safe-area-inset-left));
+                right: 64px;
+                gap: 8px;
+            }
+            .tn-head img { width: 32px; }
+            .tn-head h1 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .tn-head p { display: none; }
             .tn-note { display: none; }
-            .tn-label { bottom: 70px; }
+            .tn-info { display: grid; }
+            .tn-about:not([hidden]) { display: block; }
+            .tn-label { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 5px 10px; font-size: 0.72rem; }
+            .tn-label--then { left: calc(12px + env(safe-area-inset-left)); }
+            .tn-label--now { right: calc(12px + env(safe-area-inset-right)); }
+            .tn-spin { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); height: 38px; padding: 0 14px; }
+            /* viewer.css moves All wrecks to the top on phones; the title is there on this page. */
+            .soe-back { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); height: 38px; padding: 0 14px; font-size: 13px; }
         }
-        /* viewer.css moves All wrecks to the top on phones; the title is there on this page. */
-        @media (max-width: 640px), (max-height: 500px) {
-            .soe-back { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; height: auto; padding: 8px 14px; font-size: 13px; }
+        /* Held sideways there is little height: the labels lose their second line. */
+        @media (max-height: 500px) {
+            .tn-label small { display: none; }
         }
     </style>
 </head>
@@ -219,6 +276,16 @@
         <span>Stop spinning</span>
     </button>
     <p class="tn-note"></p>
+    <button class="tn-info" type="button" aria-expanded="false" aria-controls="tn-about" aria-label="About this reconstruction">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.2"/><path d="M10 9v5"/><circle cx="10" cy="6" r="0.6" fill="#fff"/>
+        </svg>
+    </button>
+    <div class="tn-about" id="tn-about" role="dialog" aria-label="About this reconstruction" hidden>
+        <h2>About this reconstruction</h2>
+        <p class="tn-about-text"></p>
+        <p class="tn-source"></p>
+    </div>
     <div class="tn-hint">Drag the handle</div>
 
     <div id="status"><h1>Loading</h1></div>
@@ -412,6 +479,67 @@
             return sprite;
         }
 
+        // Phone-sized screens, either way up (as in viewer.css).
+        const PHONE = '(max-width: 640px), (max-height: 500px)';
+
+        // On a phone the start view is the viewer page's close-up. Here the
+        // whole ship matters: look at her from off the port bow, a little
+        // above, and back off until the reconstruction fits between the
+        // title and the buttons.
+        function frameShip(below, ghost) {
+            const camera = below.cameraManager.camera, controls = below.cameraManager.getControls?.();
+            if (!controls) return;
+            ghost.group.updateMatrixWorld(true);
+            const box = new THREE.Box3(), part = new THREE.Box3();
+            ghost.group.traverse((o) => {
+                if (!o.isMesh) return;
+                if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+                box.union(part.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+            });
+            if (box.isEmpty()) return;
+            const centre = box.getCenter(new THREE.Vector3());
+            // Level directions, so a wreck lying on her side (the Euro) is
+            // still seen from above the seabed, not along her tilted deck.
+            const up = new THREE.Vector3(0, 1, 0);
+            const forward = ghost.frame.forward.clone().transformDirection(ghost.group.matrixWorld).projectOnPlane(up).normalize();
+            const starboard = new THREE.Vector3().crossVectors(forward, up);
+            const dir = forward.multiplyScalar(0.4).addScaledVector(starboard, -0.85).addScaledVector(up, 0.42).normalize();
+            const look = dir.clone().negate();
+            const right = new THREE.Vector3().crossVectors(look, camera.up).normalize();
+            const upv = new THREE.Vector3().crossVectors(right, look);
+            // A sample of the reconstruction's own points (not its bounding
+            // box, whose corners put the masthead over the bow and the stern).
+            const points = [], v = new THREE.Vector3();
+            ghost.group.traverse((o) => {
+                const pos = o.isMesh && o.geometry.attributes.position;
+                if (!pos) return;
+                const step = Math.max(1, Math.floor(pos.count / 400));
+                for (let i = 0; i < pos.count; i += step) points.push(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
+            });
+            // The part of the screen to fill: clear of the title and the i
+            // button above, the labels and buttons below, in screen units (-1 to 1).
+            const h = window.innerHeight, top = 1 - 2 * 64 / h, bottom = -1 + 2 * 96 / h, side = 0.9;
+            const tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanX = tanY * camera.aspect;
+            const target = centre.clone();
+            let distance = box.getSize(v).length();
+            for (let pass = 0; pass < 6; pass++) {
+                let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+                for (const p of points) {
+                    const d = p.clone().sub(target), depth = distance + d.dot(look);
+                    if (depth <= 0.1) continue;
+                    const sx = d.dot(right) / (depth * tanX), sy = d.dot(upv) / (depth * tanY);
+                    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+                }
+                // Move to centre the ship in that part, then back off or close in to fill it.
+                target.addScaledVector(right, ((x0 + x1) / 2) * distance * tanX);
+                target.addScaledVector(upv, ((y0 + y1) / 2 - (top + bottom) / 2) * distance * tanY);
+                distance *= Math.max((x1 - x0) / (2 * side), (y1 - y0) / (top - bottom));
+            }
+            controls.target.copy(target);
+            camera.position.copy(target).addScaledVector(dir, distance);
+            controls.update();
+        }
+
         function setUpComparison(viewer, extras) {
             const below = viewer.belowViewer;
             const renderer = below.renderer;
@@ -421,7 +549,21 @@
             const nowLabel = document.querySelector('.tn-label--now');
             const hint = document.querySelector('.tn-hint');
             const note = document.querySelector('.tn-note');
+            const infoButton = document.querySelector('.tn-info');
+            const about = document.getElementById('tn-about');
             let split = 0.5;   // fraction of the width showing "then"
+
+            // Phones: the note opens from the i button and closes with
+            // another tap on it, a tap anywhere else, or Escape.
+            const showAbout = (open) => {
+                about.hidden = !open;
+                infoButton.setAttribute('aria-expanded', String(open));
+            };
+            infoButton.addEventListener('click', () => showAbout(about.hidden));
+            document.addEventListener('pointerdown', (e) => {
+                if (!about.hidden && !about.contains(e.target) && !infoButton.contains(e.target)) showAbout(false);
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showAbout(false); });
 
             const place = () => {
                 const x = split * window.innerWidth;
@@ -496,6 +638,10 @@
                     clearInterval(ready);
                     ghost.group.traverse((o) => { if (o.isSprite) o.visible = false; });
                     note.textContent = extras.state.data.ghost?.note || '';
+                    about.querySelector('.tn-about-text').textContent = note.textContent;
+                    about.querySelector('.tn-source').textContent = extras.state.data.ghost?.photoSource || '';
+                    infoButton.hidden = !note.textContent;
+                    if (window.matchMedia(PHONE).matches && !renderer.xr.isPresenting) frameShip(below, ghost);
                 }, 100);
                 setTimeout(() => clearInterval(ready), 30000);
                 startSpin();
