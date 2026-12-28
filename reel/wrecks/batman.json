@@ -2,7 +2,7 @@
  "name": "Batman",
  "model": "/tmp/claude-0/s/738007495248/scratchpad/batman/Batman-divers.glb",
  "duration": 60,
- "notes": "Armed steam hopper barge, 1883. Facts from the Victorian Heritage Register (S65) and dredgepoint.org. First 14 s: photos-to-model build (p2m.html), frames rendered separately into frames/. Coordinates are the model's own, in metres: z runs along the wreck, y up, x across. The boiler is read from the shape of the mesh, not a survey. The three technical divers are added to the model for scale (1.8 m tall).",
+ "notes": "Armed steam hopper barge, 1883. Facts from the Victorian Heritage Register (S65) and dredgepoint.org. First 14 s: photos-to-model build (p2m.html), frames rendered separately into frames/. Coordinates are the model's own, in metres: z runs along the wreck, y up, x across. The three technical divers are added to the model for scale (1.8 m tall).",
  "points": {
   "centre": [
    1.5,
@@ -257,13 +257,7 @@
    ]
   }
  ],
- "labels": [
-  {
-   "text": "THE BOILER",
-   "start": 27.3,
-   "end": 33.5
-  }
- ],
+ "labels": [],
  "endcard": {
   "start": 55.0,
   "logo": true,
