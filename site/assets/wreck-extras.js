@@ -1028,8 +1028,9 @@ function makeGhost(g, renderer, gltfLoader) {
     if (g.gun) {
         const gn = g.gun, gx = gn.at, gz = gn.z ?? 0, gy = deck(gx), train = THREE.MathUtils.degToRad(gn.train ?? 0);
         const len = gn.length ?? 4.3, bore = (gn.calibre ?? 0.152) / 2, axis = gn.height ?? 1.45;
-        const put = (geo, material) => addMesh(geo.rotateY(train).translate(gx, gy, gz), material);
-        put(new THREE.CylinderGeometry(1.25, 1.3, 0.22, 32).translate(0, 0.11, 0), mats.blackSteel);   // ring base
+        // Named so a finished model can swap the gun for a detailed one.
+        const put = (geo, material, name = 'gun') => { const m = addMesh(geo.rotateY(train).translate(gx, gy, gz), material); m.name = name; return m; };
+        put(new THREE.CylinderGeometry(1.25, 1.3, 0.22, 32).translate(0, 0.11, 0), mats.blackSteel, 'gun-ring');   // ring base
         for (let k = 0; k < 16; k++) {
             const a = (k / 16) * Math.PI * 2;
             put(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 8).translate(Math.cos(a) * 1.15, 0.26, Math.sin(a) * 1.15), mats.iron);
@@ -1046,7 +1047,7 @@ function makeGhost(g, renderer, gltfLoader) {
         const tilt = THREE.MathUtils.degToRad(gn.elevation ?? 2);
         const barrelGeo = (geo) => geo.rotateZ(-Math.PI / 2).rotateZ(tilt).translate(-0.3, 0.42 + axis, 0);
         const muzzle = len * 0.68, breech = -len * 0.32;
-        put(barrelGeo(new THREE.CylinderGeometry(bore * 1.7, bore * 2.4, muzzle - 0.2, 24).translate(0, (muzzle - 0.2) / 2 + 0.2, 0)), mats.gunMetal);
+        put(barrelGeo(new THREE.CylinderGeometry(bore * 1.7, bore * 2.4, muzzle - 0.2, 24).translate(0, (muzzle - 0.2) / 2 + 0.2, 0)), mats.gunMetal, 'gun-barrel');
         put(barrelGeo(new THREE.CylinderGeometry(bore * 3.2, bore * 3.2, 0.2 - breech, 24).translate(0, (breech + 0.2) / 2, 0)), mats.gunMetal);
         put(barrelGeo(new THREE.CylinderGeometry(bore * 2.05, bore * 1.75, 0.35, 24).translate(0, muzzle - 0.17, 0)), mats.gunMetal);
         put(barrelGeo(new THREE.CylinderGeometry(bore * 2.6, bore * 2.6, 0.14, 24).translate(0, breech - 0.04, 0)), mats.blackSteel);   // breech screw carrier
