@@ -151,7 +151,7 @@ export function addWreckExtras(viewer, options = {}) {
         root.name = 'wreck-extras';
         model.add(root);
 
-        const ghost = data.ghost ? makeGhost(data.ghost, renderer) : null;
+        const ghost = data.ghost ? makeGhost(data.ghost, renderer, below.modelLoader?.loader) : null;
         if (ghost) root.add(ghost.group);
 
         // Markers are in the model's coordinates, or (ship) in the
@@ -633,7 +633,7 @@ function setMarkerProgress(sprite, progress) {
 // gear follow the layout steam tugs of the period share; their sizes and
 // positions are set in the data file and are indicative.
 
-function makeGhost(g, renderer) {
+function makeGhost(g, renderer, gltfLoader) {
     const group = new THREE.Group();
     group.name = 'ghost-as-built';
     const h = g.hull || {};
@@ -1659,6 +1659,44 @@ function makeGhost(g, renderer) {
 
     applyExteriorEnvironment(mats, renderer);
     const materials = Object.values(mats).filter((m) => m?.isMaterial);
+
+    // A finished model (g.model): the same ship, weathered and with its light
+    // baked into its textures in Blender, so it is lit like the scan. It
+    // replaces the shapes built here once it has loaded; until then, or if it
+    // fails, the built ship shows. Its parts are in the ship's frame.
+    let opacity = 0;
+    const seeThrough = new Set();
+    if (g.model && gltfLoader) {
+        gltfLoader.loadAsync(g.model).then((gltf) => {
+            const model = gltf.scene;
+            model.name = 'ghost-model';
+            model.traverse((o) => {
+                if (!o.isMesh) return;
+                o.raycast = () => {};
+                const m = o.material;
+                m.side = THREE.DoubleSide;
+                if (m.transparent && !m.alphaTest) { seeThrough.add(m); m.userData.fullOpacity = m.opacity; m.depthWrite = false; }
+                if (!materials.includes(m)) materials.push(m);
+            });
+            for (const c of [...ship.children]) if (c !== label) c.visible = false;
+            ship.add(model);
+            setOpacity(opacity);
+        }).catch((err) => console.warn('Reconstruction model failed to load; using the built one.', err));
+    }
+    function setOpacity(o) {
+        opacity = o;
+        // Blend while fading; fully opaque (and correctly depth sorted)
+        // once it is all the way in.
+        const opaque = o >= 0.999;
+        for (const m of materials) {
+            if (m === mats.glass) { m.opacity = 0.18 * o; continue; }   // glass stays see-through
+            if (seeThrough.has(m)) { m.opacity = m.userData.fullOpacity * o; continue; }
+            if (m.transparent === opaque) { m.transparent = !opaque; m.needsUpdate = true; }
+            m.opacity = o;
+        }
+        label.material.opacity = o;
+        for (const hook of fadeHooks) hook(o);
+    }
     // Ship frame (metres, before the twist) to the model's coordinates.
     const toModel = (p) => new THREE.Vector3().fromArray(warp([...p])).applyMatrix4(ship.matrix);
     const fromModel = (v) => v.clone().applyMatrix4(ship.matrix.clone().invert());
@@ -1668,18 +1706,7 @@ function makeGhost(g, renderer) {
         fromModel,
         inside,
         frame: { forward, up: shipUp, starboard },
-        setOpacity(o) {
-            // Blend while fading; fully opaque (and correctly depth sorted)
-            // once it is all the way in.
-            const opaque = o >= 0.999;
-            for (const m of materials) {
-                if (m === mats.glass) { m.opacity = 0.18 * o; continue; }   // glass stays see-through
-                if (m.transparent === opaque) { m.transparent = !opaque; m.needsUpdate = true; }
-                m.opacity = o;
-            }
-            label.material.opacity = o;
-            for (const hook of fadeHooks) hook(o);
-        }
+        setOpacity
     };
 }
 
