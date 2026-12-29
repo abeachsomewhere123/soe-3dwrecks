@@ -5,7 +5,7 @@
  "built": "Armed steam hopper barge, 1883 (Victorian Heritage Register S65)",
  "pois": [],
  "ghost": {
-    "model": "/assets/wrecks/models/batman-then.glb?v=0363d463",
+    "model": "/assets/wrecks/models/batman-then.glb?v=8eafe416",
   "label": "Reconstruction, indicative",
   "sliderLabel": "Reconstruction (indicative)",
   "keel": [0.4832, -1.5367, 17.519],
