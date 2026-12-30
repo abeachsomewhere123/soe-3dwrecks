@@ -1668,6 +1668,9 @@ function makeGhost(g, renderer, gltfLoader) {
     let opacity = 0;
     const seeThrough = new Set();
     if (g.model && gltfLoader) {
+        // Reflections for a model with metal and gloss in its materials
+        // (g.modelReflections, 0 to 1); a model with its light baked in has none.
+        const env = g.modelReflections ? exteriorEnvironment(renderer) : null;
         gltfLoader.loadAsync(g.model).then((gltf) => {
             const model = gltf.scene;
             model.name = 'ghost-model';
@@ -1676,6 +1679,7 @@ function makeGhost(g, renderer, gltfLoader) {
                 o.raycast = () => {};
                 const m = o.material;
                 m.side = THREE.DoubleSide;
+                if (env && !m.envMap) { m.envMap = env; m.envMapIntensity = g.modelReflections; m.needsUpdate = true; }
                 if (m.transparent && !m.alphaTest) { seeThrough.add(m); m.userData.fullOpacity = m.opacity; m.depthWrite = false; }
                 if (!materials.includes(m)) materials.push(m);
             });
