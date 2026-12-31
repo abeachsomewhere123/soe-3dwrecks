@@ -7,6 +7,7 @@
  "ghost": {
     "model": "/assets/wrecks/models/batman-then-ar.glb?v=808402e8",
     "modelReflections": 0.6,
+    "arModel": "/assets/wrecks/models/batman-then-ar.glb?v=808402e8",
   "label": "Reconstruction, indicative",
   "sliderLabel": "Reconstruction (indicative)",
   "keel": [0.4832, -1.5367, 17.519],

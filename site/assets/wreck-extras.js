@@ -151,7 +151,7 @@ export function addWreckExtras(viewer, options = {}) {
         root.name = 'wreck-extras';
         model.add(root);
 
-        const ghost = data.ghost ? makeGhost(data.ghost, renderer, below.modelLoader?.loader) : null;
+        const ghost = data.ghost ? makeGhost(data.ghost, renderer, below.modelLoader?.loader, opts.ar) : null;
         if (ghost) root.add(ghost.group);
 
         // Markers are in the model's coordinates, or (ship) in the
@@ -633,7 +633,7 @@ function setMarkerProgress(sprite, progress) {
 // gear follow the layout steam tugs of the period share; their sizes and
 // positions are set in the data file and are indicative.
 
-function makeGhost(g, renderer, gltfLoader) {
+function makeGhost(g, renderer, gltfLoader, ar = false) {
     const group = new THREE.Group();
     group.name = 'ghost-as-built';
     const h = g.hull || {};
@@ -1667,11 +1667,13 @@ function makeGhost(g, renderer, gltfLoader) {
     // fails, the built ship shows. Its parts are in the ship's frame.
     let opacity = 0;
     const seeThrough = new Set();
-    if (g.model && gltfLoader) {
+    // The AR page takes the lighter copy (g.arModel) when there is one.
+    const modelUrl = (ar && g.arModel) || g.model;
+    if (modelUrl && gltfLoader) {
         // Reflections for a model with metal and gloss in its materials
         // (g.modelReflections, 0 to 1); a model with its light baked in has none.
         const env = g.modelReflections ? exteriorEnvironment(renderer) : null;
-        gltfLoader.loadAsync(g.model).then((gltf) => {
+        gltfLoader.loadAsync(modelUrl).then((gltf) => {
             const model = gltf.scene;
             model.name = 'ghost-model';
             model.traverse((o) => {
