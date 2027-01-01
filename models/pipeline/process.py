@@ -129,7 +129,8 @@ def report(final, arfile, cfg, name, work, rdir, state, log, a, before_open=None
     worst = qa.write_report(rdir, name, results, stages, imgs)
     json.dump(dict(results=results, **stages), open(os.path.join(rdir, 'report.json'), 'w'), indent=1)
     json.dump(state, open(os.path.join(work, 'state.json'), 'w'), indent=1)
-    for p in (plain,): os.path.exists(p) and os.remove(p)
+    for n in ('qa-plain.glb', 'qa-compare.glb', 'qa-raw.glb', 'ar-wreck.glb'):      # render and build copies
+        q = os.path.join(work, n); os.path.exists(q) and os.remove(q)
     log(f'qa: overall {worst.upper()}; report {os.path.join(rdir, "index.html")}')
     return worst
 
