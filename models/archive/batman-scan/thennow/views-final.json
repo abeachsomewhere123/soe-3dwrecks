@@ -1,0 +1,4 @@
+[{"name":"casing","pos":[-13,5,24],"target":[0,3,13],"fov":40},
+ {"name":"bow","pos":[-11,7,-31],"target":[0,4,-21],"fov":40},
+ {"name":"stern","pos":[14,6,30],"target":[0,3,15],"fov":42},
+ {"name":"whole","pos":[-30,16,-30],"target":[-1,1.5,-2],"fov":45}]

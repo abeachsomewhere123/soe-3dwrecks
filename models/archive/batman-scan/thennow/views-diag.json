@@ -1,0 +1,3 @@
+[{"name":"casing","pos":[-13,5,24],"target":[0,3,13],"fov":40},
+ {"name":"bow","pos":[-11,7,-31],"target":[0,4,-21],"fov":40},
+ {"name":"mid","pos":[-20,4,2],"target":[0,2.5,0],"fov":45}]

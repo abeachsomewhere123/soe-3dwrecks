@@ -1,0 +1,11 @@
+{
+  "Batman": {
+    "name": "Batman",
+    "initialPositions": {
+      "desktop": {
+        "camera": { "x": -22, "y": 24, "z": -26 },
+        "target": { "x": 0, "y": 0, "z": 0 }
+      }
+    }
+  }
+}

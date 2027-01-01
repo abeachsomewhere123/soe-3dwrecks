@@ -1,0 +1,10 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [src, ref, out] = process.argv.slice(2);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(src), refDoc = await io.read(ref);
+const orig = refDoc.getRoot().listTextures().find(t => t.getName() === 'nameplate');
+const t = doc.getRoot().listTextures().find(t => t.getName() === 'nameplate');
+t.setImage(orig.getImage()).setMimeType(orig.getMimeType());
+await io.write(out, doc);
+console.log('nameplate restored as', orig.getMimeType(), orig.getImage().byteLength);

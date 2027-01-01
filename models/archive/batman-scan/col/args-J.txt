@@ -1,0 +1,1 @@
+t_sand=-1.3,23 t_silt=1,21 t_rust=8,24 ridge=0.4 L0=4 L1=88 chroma=1.65 contrast=0.4 pivot_from_rim=1 shadow_g=0.5 warm_a=-2.5 warm_b=7 gamma=0.85 chroma_blur=1.2 t_fam_sand=62,2.5,18 t_fam_rust=52,18,29 sand_chroma=0.6 rim_mask=1 enhance=1 sharp1=0.7 sharp2=0.35 sharp_lim=10 detail_k=1 detail_s=4.5 detail_m=5.5
