@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setSize(900, 900); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(1, 0, 1); scene.add(new THREE.AmbientLight(0xffffff, 2));
+const dl = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+const g = await new GLTFLoader().setDRACOLoader(dl).loadAsync('/model.glb'); scene.add(g.scene);
+const cam = new THREE.PerspectiveCamera(90, 1, 0.01, 200);
+window.shot = (p, t) => { cam.position.set(...p); cam.lookAt(...t); r.render(scene, cam);
+  const gl = r.getContext(), px = new Uint8Array(900 * 900 * 4); gl.readPixels(0, 0, 900, 900, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let m = 0; for (let y = 0; y < 600; y++) for (let x = 0; x < 900; x++) { const i = (y * 900 + x) * 4; if (px[i] > 240 && px[i + 1] < 15 && px[i + 2] > 240) m++; }
+  return { magenta: m, img: r.domElement.toDataURL('image/png') }; };
+window.ready = true;
+</script></body></html>

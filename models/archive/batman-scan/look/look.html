@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888">
+<script type="importmap">{"imports":{"three":"/vendor/three/0.179.1/build/three.module.js","three/addons/":"/vendor/three/0.179.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1600, H = +q.get('h') || 1000;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') || '#d8c79a');
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.5));
+const loader = new GLTFLoader();
+const d = new DRACOLoader(); d.setDecoderPath('/vendor/three/0.179.1/examples/jsm/libs/draco/'); loader.setDRACOLoader(d);
+window.ready = false;
+loader.load(q.get('f'), (g) => {
+  const o = g.scene; scene.add(o);
+  const mode = q.get('mode') || 'tex';
+  o.traverse((m) => { if (!m.isMesh) return;
+    if (mode === 'flat') m.material = new THREE.MeshLambertMaterial({ color: 0x9aa8b0, side: THREE.DoubleSide });
+    else if (mode === 'side') m.material = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, onBeforeCompile(){}, vertexColors:false }) , m.material = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=gl_FrontFacing?vec4(0.75,0.78,0.8,1.):vec4(0.9,0.1,0.1,1.);}' });
+    else { m.material.side = THREE.DoubleSide; }
+  });
+  const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const view = q.get('view') || 'top';
+  const half = Math.max(s.x / 2 * H / W, s.z / 2) * 1.05;
+  let cam;
+  if (view === 'top' || view === 'bottom') {
+    // long axis (z) across the screen
+    const hw = Math.max(s.z / 2, s.x / 2 * W / H) * 1.04, hh = hw * H / W;
+    cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, 500);
+    const y = view === 'top' ? box.max.y + 50 : box.min.y - 50;
+    cam.position.set(c.x, y, c.z); cam.up.set(1, 0, 0); cam.lookAt(c);
+  } else {
+    cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 1000);
+    const [ax, ay, az] = (q.get('cam') || '0,30,-40').split(',').map(Number);
+    cam.position.set(c.x + ax, c.y + ay, c.z + az); cam.lookAt(c);
+  }
+  r.render(scene, cam); window.ready = true;
+});
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "Batman",
+  "length_m": 48.6,
+  "depth_m": 45,
+  "notes": "True Batman scan, December 2026. These are the settings the published model was made with.",
+  "clean": { "open_r": 0.0, "min_piece": 5000 },
+  "colour": {},
+  "extras": ["assets/batman-divers.glb"],
+  "pack": { "max_mb": 50 },
+  "ar": { "target_tris": 300000 }
+}
