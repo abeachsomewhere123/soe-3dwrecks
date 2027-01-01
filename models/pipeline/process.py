@@ -114,6 +114,11 @@ def report(final, arfile, cfg, name, work, rdir, state, log, a, before_open=None
         pre2 = os.path.join(rdir, 'old-'); qa.render(cp, frame, {k: vws[k] for k in ('top', 'nw', 'close')}, pre2, samples=a.samples)
         for k in ('top', 'nw', 'close'):
             imgs.append((pre2 + k + '.png', f'earlier model: {k}')); shots.append(pre2 + k + '.png'); labels.append(f'earlier: {k}')
+    if arfile:
+        ap = os.path.join(work, 'qa-ar.glb'); qa.plain_copy(arfile, ap); pre4 = os.path.join(rdir, 'ar-')
+        qa.render(ap, frame, {k: vws[k] for k in ('nw', 'close')}, pre4, samples=a.samples); os.remove(ap)
+        for k in ('nw', 'close'):
+            imgs.append((pre4 + k + '.png', f'AR copy: {k}')); shots.append(pre4 + k + '.png'); labels.append(f'AR copy: {k}')
     raw = state.get('raw', {}).get('path')
     if raw and os.path.exists(os.path.join(work, '00-raw.glb')):
         pre3 = os.path.join(rdir, 'raw-'); rp = os.path.join(work, 'qa-raw.glb'); qa.plain_copy(os.path.join(work, '00-raw.glb'), rp)

@@ -58,7 +58,7 @@ Python 3 with numpy, scipy, Pillow, trimesh, xatlas and `bpy` (Blender as a modu
 
 **ar** (`ar.py`):
 - The scan chunks are welded into one mesh before simplifying (separately they crack at the seams or stop simplifying) and simplified to about 300k triangles.
-- The mesh is unwrapped into one 4096 px atlas with xatlas, and the full model's colour is baked onto it from 40 million surface samples.
+- The mesh is unwrapped with xatlas in 16 equal-area tiles, each packed into its own square of one 4096 px atlas (packing it all at once ran for over 40 minutes), and the full model's colour is baked onto it from 40 million surface samples.
 - Extras keep full detail. Then ETC1S (quality 230) and Draco on a 14-bit scene grid.
 - The bounding box is checked against the full model.
 

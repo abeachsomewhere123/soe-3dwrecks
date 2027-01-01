@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 from scipy import ndimage
 import glbio
 
-DEFAULTS = dict(target_tris=300000, atlas=4096, min_faces=20000, samples=40e6, etc1s_quality=230, quantize_position=14, max_mb=8.0)
+DEFAULTS = dict(target_tris=300000, atlas=4096, tiles_along=8, tiles_across=2, min_faces=20000, samples=40e6, etc1s_quality=230, quantize_position=14, max_mb=8.0)
 
 
 def _positions_glb(path, P, F):
@@ -24,6 +24,34 @@ def _positions_glb(path, P, F):
          'accessors': [{'bufferView': 0, 'componentType': 5126, 'count': len(pos), 'type': 'VEC3', 'min': pos.min(0).tolist(), 'max': pos.max(0).tolist()},
                        {'bufferView': 1, 'componentType': 5125, 'count': F.size, 'type': 'SCALAR'}]}
     glbio.write_glb(path, J, blob)
+
+
+def _unwrap_tile(args):
+    import xatlas
+    sp, si, res = args
+    a = xatlas.Atlas(); a.add_mesh(sp.astype(np.float32), si.astype(np.uint32))
+    po = xatlas.PackOptions(); po.resolution = res; po.padding = 4; po.bilinear = True
+    a.generate(pack_options=po); vm, ix, uv = a[0]
+    return vm, ix.astype(np.int64), uv
+
+
+def _tiled_unwrap(P, I, atlas, along, across):
+    tri = P[I]; c = tri.mean(1); area = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+    ext = np.ptp(P, axis=0); ax_long = int(np.argmax(ext)); ax_cross = int(np.argsort(ext)[1])
+    def split(idx, axis, k):
+        o = idx[np.argsort(c[idx, axis])]; ca = np.cumsum(area[o]); ca /= ca[-1]
+        return [o[(ca > i / k) & (ca <= (i + 1) / k)] for i in range(k)]
+    tiles = [t for s in split(np.arange(len(I)), ax_long, along) for t in split(s, ax_cross, across)]
+    grid = int(np.ceil(np.sqrt(len(tiles)))); res = atlas // grid
+    jobs = []
+    for ti in tiles:
+        u, inv = np.unique(I[ti].ravel(), return_inverse=True); jobs.append((P[u], inv.reshape(-1, 3), res))
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(min(os.cpu_count() or 2, 4)) as ex: out = list(ex.map(_unwrap_tile, jobs))
+    oP, oI, oUV, base = [], [], [], 0
+    for k, ((sp, _, _), (vm, ix, uv)) in enumerate(zip(jobs, out)):
+        oP.append(sp[vm]); oI.append(ix + base); oUV.append(uv / grid + [(k % grid) / grid, (k // grid) / grid]); base += len(vm)
+    return np.vstack(oP), np.vstack(oI), np.vstack(oUV).astype(np.float64)
 
 
 def _bake(hi, LP, LI, LUV, W, H, ns, log):
@@ -64,7 +92,6 @@ def _bake(hi, LP, LI, LUV, W, H, ns, log):
 
 def run(src, dst, cfg=None, log=print, work=None):
     """src: the coloured full model before packing (plain textures, no Draco)."""
-    import xatlas
     p = dict(DEFAULTS); p.update(cfg or {})
     work = work or os.path.dirname(dst); os.makedirs(work, exist_ok=True); t0 = time.time()
     J, BIN, chunks = glbio.read_chunks(src)
@@ -90,12 +117,11 @@ def run(src, dst, cfg=None, log=print, work=None):
     prim = Jl['meshes'][0]['primitives'][0]
     LPos = glbio.accessor(Jl, Bl, prim['attributes']['POSITION']).astype(np.float64)
     LIdx = glbio.accessor(Jl, Bl, prim['indices']).astype(np.int64).reshape(-1, 3)
-    atlas = xatlas.Atlas(); atlas.add_mesh(LPos.astype(np.float32), LIdx.astype(np.uint32))
-    co = xatlas.ChartOptions(); co.max_iterations = 1
-    po = xatlas.PackOptions(); po.resolution = p['atlas']; po.padding = 4; po.bilinear = True; po.blockAlign = True
-    atlas.generate(co, po); vmap, idx, uv = atlas[0]
-    LP = LPos[vmap]; LI = idx.astype(np.int64); LUV = uv.astype(np.float64); W, H = atlas.width, atlas.height
-    log(f'ar: unwrapped, {atlas.chart_count} charts, {W}x{H}, {time.time() - t0:.0f} s')
+    # Tiled unwrap: xatlas packing 300k triangles at once ran for over 40 minutes on the Batman.
+    # 16 equal-area tiles (8 along the long axis, 2 across), each packed into its own square of the atlas.
+    LP, LI, LUV = _tiled_unwrap(LPos, LIdx, int(p['atlas']), int(p['tiles_along']), int(p['tiles_across']))
+    W = H = int(p['atlas'])
+    log(f'ar: unwrapped in {p["tiles_along"] * p["tiles_across"]} tiles, {W}x{H}, {time.time() - t0:.0f} s')
     img, cover = _bake(dict(P=P, UV=UV, Fc=Fc, fch=fch, tex=texs), LP, LI, LUV, W, H, int(p['samples']), log)
     log(f'ar: baked, coverage {cover:.2f}, {time.time() - t0:.0f} s')
     # assemble the wreck mesh with smooth normals shared across UV seams
